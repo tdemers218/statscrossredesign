@@ -202,6 +202,23 @@
         0 6px 16px rgba(0,0,0,0.4);
     }
     button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.09);color:var(--muted);padding:12px 18px;font-size:16px}
+    .result-view{width:100%;max-width:100%;display:flex;flex-direction:column;gap:12px}
+    .result-status{font-size:16px;line-height:1.5;color:rgba(238,232,219,0.95);min-height:28px}
+    .result-output{
+      width:100%;
+      max-height:clamp(260px, 52vh, 620px);
+      overflow-y:auto;
+      overflow-x:hidden;
+      white-space:pre-wrap;
+      line-height:1.65;
+      font-size:17px;
+      color:rgba(250,244,230,0.95);
+      background:rgba(0,0,0,0.22);
+      border:1px solid rgba(255,255,255,0.08);
+      border-radius:12px;
+      padding:14px;
+    }
+    .result-actions{justify-content:flex-start}
 
     /* small orb preview */
     .stage-preview{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 18px;gap:10px;text-align:center}
@@ -326,53 +343,25 @@
           <button class="ghost" type="button" id="clearBtn">Clear</button>
         </div>
       </form>
+
+      <div id="oracleResultView" class="result-view" hidden>
+        <div id="oracleStatus" class="result-status" aria-live="polite"></div>
+        <div id="oracleOutput" class="result-output" hidden></div>
+        <div class="actions result-actions">
+          <button id="askAnotherBtn" class="ghost" type="button">Ask another question</button>
+        </div>
+      </div>
     </section>
 
   </main>
 
-  <!-- Full-page Oracle overlay -->
-  <div id="oracleOverlay" class="overlay" role="dialog" aria-modal="true" aria-hidden="true">
-    <div class="overlay-backdrop"></div>
-    <div class="overlay-inner panel">
-      <div class="runes" aria-hidden>
-        <svg viewBox="0 0 800 800" preserveAspectRatio="xMidYMid meet">
-          <g fill="none" stroke="#fff" stroke-width="1">
-            <circle cx="400" cy="400" r="320" stroke-opacity="0.08" />
-            <circle cx="400" cy="400" r="240" stroke-opacity="0.06" />
-            <circle cx="400" cy="400" r="160" stroke-opacity="0.04" />
-            <path d="M400 80 L420 140 L480 140 L430 180" stroke-opacity="0.03" />
-            <!-- small runes -->
-            <g stroke-opacity="0.06">
-              <path d="M200 400 L230 420 M600 400 L570 420" />
-              <path d="M400 200 L420 230 M400 600 L420 570" />
-            </g>
-          </g>
-        </svg>
-      </div>
-
-      <div class="overlay-orb" id="overlayOrb"></div>
-      <div class="overlay-title">The Oracle communes...</div>
-      <div class="overlay-sub" id="overlaySub">Listening to the weave of signs.</div>
-
-      <div class="overlay-thoughts" id="overlayThoughts" aria-live="polite"></div>
-
-      <div class="overlay-answer" id="overlayAnswer" hidden></div>
-
-      <div style="display:flex;gap:8px;margin-top:6px">
-        <button id="backBtn" class="ghost" type="button">Return</button>
-      </div>
-    </div>
-  </div>
-
   <script>
     const form = document.getElementById('oracleForm');
     const clearBtn = document.getElementById('clearBtn');
-    const overlay = document.getElementById('oracleOverlay');
-    const overlayThoughts = document.getElementById('overlayThoughts');
-    const overlayAnswer = document.getElementById('overlayAnswer');
-    const overlaySub = document.getElementById('overlaySub');
-    const backBtn = document.getElementById('backBtn');
-    const overlayOrb = document.getElementById('overlayOrb');
+    const resultView = document.getElementById('oracleResultView');
+    const resultStatus = document.getElementById('oracleStatus');
+    const resultOutput = document.getElementById('oracleOutput');
+    const askAnotherBtn = document.getElementById('askAnotherBtn');
     const bgFrames = {
       base: document.getElementById('bgFrameBase'),
       blink1: document.getElementById('bgFrameBlink1'),
@@ -544,39 +533,40 @@
       Array.from(form.elements).forEach(el=>el.disabled = !!dis);
     }
 
-    function showOverlay(){
-      overlay.classList.add('show');
-      overlay.setAttribute('aria-hidden','false');
-      overlayThoughts.innerHTML = '';
-      overlayAnswer.hidden = true; overlayAnswer.textContent = '';
-      overlaySub.textContent = 'Listening to the weave of signs.';
-      document.body.style.overflow = 'hidden';
+    function showLoadingState(){
+      form.hidden = true;
+      resultView.hidden = false;
+      resultOutput.hidden = true;
+      resultOutput.textContent = '';
+      resultStatus.textContent = 'The Oracle is gathering signs...';
     }
 
-    function hideOverlay(){
-      overlay.classList.remove('show');
-      overlay.setAttribute('aria-hidden','true');
-      document.body.style.overflow = '';
-      document.body.style.overflowX = 'hidden';
+    function showFormState(){
+      resultView.hidden = true;
+      resultStatus.textContent = '';
+      resultOutput.hidden = true;
+      resultOutput.textContent = '';
+      form.hidden = false;
       disableForm(false);
     }
 
-    function setOrbPulse(on){
-      overlayOrb.style.transition = 'transform 0.45s, box-shadow 0.45s';
-      if(on){ overlayOrb.style.transform='scale(1.06)'; overlayOrb.style.boxShadow='0 30px 120px rgba(139,75,255,0.18), inset 0 0 90px rgba(139,75,255,0.06)'; }
-      else { overlayOrb.style.transform='scale(1)'; overlayOrb.style.boxShadow=''; }
+    function wait(ms){
+      return new Promise(resolve=>setTimeout(resolve, ms));
     }
 
-    function addThought(text, delay=0){
-      setTimeout(()=>{
-        const el = document.createElement('div'); el.textContent = text; overlayThoughts.appendChild(el); overlayThoughts.scrollTop = overlayThoughts.scrollHeight;
-      }, delay);
-    }
-
-    function showThinkingSequenceOverlay(){
-      addThought('Opening the gate... ', 120);
-      addThought('Counting the runes...', 520);
-      addThought('Listening to the tremor of chance...', 980);
+    async function runLoadingPhrases(){
+      const phrases = [
+        'Opening the hidden gate...',
+        'Reading the ash and ember...',
+        'Tracing the older runes...',
+        'Listening to the breath between signs...',
+        'Gathering the final omen...'
+      ];
+      for(const phrase of phrases){
+        resultStatus.textContent = phrase;
+        const delay = 1000 + Math.floor(Math.random() * 2001);
+        await wait(delay);
+      }
     }
 
     async function askOracle(data){
@@ -608,25 +598,28 @@
       const question = form.question.value.trim();
       if(!question) return;
 
-      disableForm(true); showOverlay(); setOrbPulse(true); showThinkingSequenceOverlay();
-      overlaySub.innerHTML = 'The Oracle is gathering signs <span class="dots"><span></span><span></span><span></span></span>';
-
+      disableForm(true);
+      showLoadingState();
       const send = { name, birthday, question };
-      // keep adding small live thoughts until response
-      let pulse = 0; const pi = setInterval(()=>{ pulse++; addThought(['Sensing','Arranging','Weaving'][pulse%3] + ' — ' + new Date().toLocaleTimeString()); if(pulse>6) clearInterval(pi); }, 900);
+      const responsePromise = askOracle(send);
+      await runLoadingPhrases();
+      const res = await responsePromise;
 
-      const res = await askOracle(send);
-      clearInterval(pi); setOrbPulse(false);
+      if(res.error){
+        resultStatus.textContent = 'Oracle:';
+        await typeOut(res.message || 'A shadowed reply: try again later.', resultOutput);
+        resultOutput.scrollTop = 0;
+        return;
+      }
 
-      if(res.error){ overlaySub.textContent = 'The oracle was disturbed.'; await typeOut(res.message || 'A shadowed reply: try again later.', overlayAnswer); return; }
-
-      overlaySub.textContent = 'The oracle speaks:';
+      resultStatus.textContent = 'Oracle:';
       const text = res.reading || (res.raw && res.raw.choices && res.raw.choices[0] && res.raw.choices[0].message && res.raw.choices[0].message.content) || res.message || 'The oracle is silent.';
-      await typeOut(text, overlayAnswer, 18);
+      await typeOut(text, resultOutput, 18);
+      resultOutput.scrollTop = 0;
     });
 
-    backBtn.addEventListener('click', ()=>{ hideOverlay(); });
-    clearBtn.addEventListener('click', ()=>{ form.name.value=''; birthYear.value=''; birthMonth.value=''; birthDay.value=''; form.question.value=''; overlayThoughts.innerHTML=''; overlayAnswer.hidden=true; overlaySub.textContent='Listening to the weave of signs.' });
+    clearBtn.addEventListener('click', ()=>{ form.name.value=''; birthYear.value=''; birthMonth.value=''; birthDay.value=''; form.question.value=''; });
+    askAnotherBtn.addEventListener('click', ()=>{ showFormState(); });
   </script>
 </body>
 </html>

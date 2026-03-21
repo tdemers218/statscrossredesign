@@ -29,7 +29,7 @@ module.exports = async (req, res) => {
     }
 
     const messages = [
-      { role: 'system', content: 'You are an ancient oracle. Provide a mysterious, poetic reading in 1 paragraph. Answer the question clearly while preserving mystic tone. Avoid markdown headings and lists.' },
+      { role: 'system', content: 'You are an ancient oracle. Answer clearly in a dark, poetic tone. Output only plain text in exactly 6 or 7 short lines separated by line breaks. No markdown, bullets, or headings.' },
       { role: 'user', content: `Name: ${name || '—'}\nBirth date: ${birthday || '—'}\nDerived age: ${derivedAge ?? '—'}\nQuestion: ${String(question).trim()}` }
     ];
 
@@ -39,7 +39,7 @@ module.exports = async (req, res) => {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${apiKey}`
       },
-      body: JSON.stringify({ model: 'gpt-4o-mini', messages, temperature: 0.8, max_tokens: 700 })
+      body: JSON.stringify({ model: 'gpt-4o-mini', messages, temperature: 0.75, max_tokens: 220 })
     });
 
     if (!resp.ok) {
