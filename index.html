@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#040203" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Oracle — Ask</title>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Uncial+Antiqua&display=swap" rel="stylesheet">
@@ -10,7 +13,7 @@
     :root{
       --bg:#040203; --panel:#0b0b0c; --muted:#9b9b9b; --accent:#8b4bff; --glow:rgba(139,75,255,0.12);
     }
-    html,body{height:100%;}
+    html,body{height:100%;overflow-x:hidden;}
     body{
       margin:0;
       font-family:"Cinzel", serif;
@@ -25,25 +28,49 @@
       overflow-x:hidden;
     }
 
-    body::before{
-      content:'';
+    .bg-parallax-wrap{
       position:fixed;
       inset:0;
-      background:
-        linear-gradient(180deg, rgba(0,0,0,0.08) 0%, rgba(0,0,0,0.32) 33%, rgba(0,0,0,0.68) 58%, rgba(4,2,3,0.95) 78%, rgba(4,2,3,1) 100%),
-        url('oracle.png') center top / cover no-repeat;
       z-index:-2;
+      overflow:hidden;
+      pointer-events:none;
+      background:#040203;
     }
 
-    body::after{
-      content:'';
+    .bg-parallax-img{
+      position:absolute;
+      left:0;
+      top:0;
+      width:100%;
+      height:100svh;
+      object-fit:cover;
+      object-position:center top;
+      transform:translate3d(0,0,0);
+      will-change:transform;
+      user-select:none;
+      -webkit-user-drag:none;
+    }
+
+    .bg-overlay{
       position:fixed;
       inset:0;
-      background:
-        radial-gradient(circle at 50% 12%, rgba(139,75,255,0.14), transparent 24%),
-        linear-gradient(180deg, rgba(255,255,255,0.015) 0%, transparent 24%);
       z-index:-1;
       pointer-events:none;
+      background:
+        linear-gradient(180deg, rgba(0,0,0,0.08) 0%, rgba(0,0,0,0.32) 33%, rgba(0,0,0,0.68) 58%, rgba(4,2,3,0.95) 78%, rgba(4,2,3,1) 100%),
+        radial-gradient(circle at 50% 12%, rgba(139,75,255,0.14), transparent 24%),
+        linear-gradient(180deg, rgba(255,255,255,0.015) 0%, transparent 24%);
+    }
+
+    .scroll-blur-mask{
+      position:fixed;
+      inset:0;
+      z-index:0;
+      pointer-events:none;
+      backdrop-filter:blur(var(--scroll-blur, 0px));
+      -webkit-backdrop-filter:blur(var(--scroll-blur, 0px));
+      -webkit-mask-image:linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.1) 22%, rgba(0,0,0,0.7) 55%, rgba(0,0,0,1) 100%);
+      mask-image:linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.1) 22%, rgba(0,0,0,0.7) 55%, rgba(0,0,0,1) 100%);
     }
 
     .wrap{
@@ -53,8 +80,14 @@
       grid-template-columns:1fr;
       gap:14px;
       justify-items:center;
-      padding-top:clamp(32svh, 34svh, 38svh);
+      padding-top:14px;
       padding-bottom:24px;
+    }
+
+    .top-header{
+      width:100%;
+      text-align:center;
+      padding-top:4px;
     }
 
     header{display:flex;gap:12px;align-items:center;justify-content:center;text-align:center;flex-direction:column}
@@ -62,7 +95,8 @@
     h1{font-family:'Uncial Antiqua', serif;margin:0;font-size:20px}
     p.lead{margin:0;color:var(--muted);font-size:13px}
 
-    .panel{width:100%;background:linear-gradient(180deg, rgba(12,12,14,0.82), rgba(8,8,10,0.72));border-radius:18px;padding:18px;border:1px solid rgba(255,255,255,0.055);box-shadow:0 18px 60px rgba(0,0,0,0.58);backdrop-filter:blur(10px)}
+    .panel{width:100%;background:transparent;border-radius:18px;padding:18px;border:1px solid rgba(255,255,255,0.06);box-shadow:none;backdrop-filter:blur(2px)}
+    .content-start{margin-top:clamp(28svh, 33svh, 36svh)}
 
     label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
     input,textarea,button{background:transparent;border:1px solid rgba(255,255,255,0.05);color:inherit;padding:10px 12px;border-radius:8px;outline:none}
@@ -112,16 +146,24 @@
 
     @media(min-width:760px){
       body{padding:0 28px 42px}
-      .wrap{max-width:640px;padding-top:34vh}
+      .wrap{max-width:640px;padding-top:18px}
       header{flex-direction:row;text-align:left;justify-content:flex-start}
+      .top-header{text-align:left}
       .sigil{display:block;width:88px;height:88px;flex:0 0 88px}
       .actions{justify-content:flex-start}
+      .content-start{margin-top:33vh}
     }
   </style>
 </head>
 <body>
+  <div class="bg-parallax-wrap" aria-hidden="true">
+    <img id="bgParallaxImage" class="bg-parallax-img" src="oracle.png" alt="" />
+  </div>
+  <div class="bg-overlay" aria-hidden="true"></div>
+  <div class="scroll-blur-mask" aria-hidden="true"></div>
+
   <main class="wrap">
-    <section class="panel">
+    <section class="top-header">
       <header>
         <div class="sigil" aria-hidden></div>
         <div>
@@ -129,7 +171,9 @@
           <p class="lead">Speak your intent. The Oracle listens.</p>
         </div>
       </header>
+    </section>
 
+    <section class="panel content-start">
       <form id="oracleForm" class="mt">
         <div class="row">
           <div class="small field">
@@ -204,6 +248,31 @@
     const overlaySub = document.getElementById('overlaySub');
     const backBtn = document.getElementById('backBtn');
     const overlayOrb = document.getElementById('overlayOrb');
+    const bgParallaxImage = document.getElementById('bgParallaxImage');
+
+    let parallaxTicking = false;
+    function updateParallax(){
+      if(!bgParallaxImage) return;
+      const scrollable = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const progress = Math.min(1, Math.max(0, window.scrollY / scrollable));
+      const maxShift = Math.min(window.innerHeight * 0.42, 300);
+      const shift = maxShift * progress;
+      bgParallaxImage.style.transform = `translate3d(0, ${shift.toFixed(2)}px, 0)`;
+      const blurPx = 20 * progress;
+      document.documentElement.style.setProperty('--scroll-blur', `${blurPx.toFixed(2)}px`);
+      parallaxTicking = false;
+    }
+
+    function requestParallax(){
+      if(parallaxTicking) return;
+      parallaxTicking = true;
+      requestAnimationFrame(updateParallax);
+    }
+
+    window.addEventListener('scroll', requestParallax, { passive:true });
+    window.addEventListener('resize', requestParallax);
+    window.addEventListener('load', requestParallax);
+    requestParallax();
 
     function disableForm(dis){
       Array.from(form.elements).forEach(el=>el.disabled = !!dis);
@@ -222,6 +291,7 @@
       overlay.classList.remove('show');
       overlay.setAttribute('aria-hidden','true');
       document.body.style.overflow = '';
+      document.body.style.overflowX = 'hidden';
       disableForm(false);
     }
 
