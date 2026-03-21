@@ -12,32 +12,74 @@
     }
     html,body{height:100%;}
     body{
-      margin:0; font-family:"Cinzel", serif; background:radial-gradient(ellipse at center, rgba(255,255,255,0.015) 0%, transparent 30%),var(--bg); color:#efeef0; -webkit-font-smoothing:antialiased; display:flex;align-items:flex-start;justify-content:center;padding:18px;
+      margin:0;
+      font-family:"Cinzel", serif;
+      color:#efeef0;
+      -webkit-font-smoothing:antialiased;
+      position:relative;
+      min-height:100dvh;
+      display:flex;
+      justify-content:center;
+      padding:0 18px 28px;
+      background:var(--bg);
+      overflow-x:hidden;
     }
 
-    .wrap{width:100%;max-width:980px;display:grid;grid-template-columns:1fr;gap:14px}
+    body::before{
+      content:'';
+      position:fixed;
+      inset:0;
+      background:
+        linear-gradient(180deg, rgba(0,0,0,0.08) 0%, rgba(0,0,0,0.32) 33%, rgba(0,0,0,0.68) 58%, rgba(4,2,3,0.95) 78%, rgba(4,2,3,1) 100%),
+        url('oracle.png') center top / cover no-repeat;
+      z-index:-2;
+    }
 
-    header{display:flex;gap:12px;align-items:center}
-    .sigil{width:64px;height:64px;border-radius:12px;background:#000 center/cover no-repeat url('oracle.png');box-shadow:0 6px 30px rgba(0,0,0,0.75), 0 0 30px var(--glow);border:1px solid rgba(255,255,255,0.03);flex:0 0 64px}
+    body::after{
+      content:'';
+      position:fixed;
+      inset:0;
+      background:
+        radial-gradient(circle at 50% 12%, rgba(139,75,255,0.14), transparent 24%),
+        linear-gradient(180deg, rgba(255,255,255,0.015) 0%, transparent 24%);
+      z-index:-1;
+      pointer-events:none;
+    }
+
+    .wrap{
+      width:100%;
+      max-width:560px;
+      display:grid;
+      grid-template-columns:1fr;
+      gap:14px;
+      justify-items:center;
+      padding-top:clamp(32svh, 34svh, 38svh);
+      padding-bottom:24px;
+    }
+
+    header{display:flex;gap:12px;align-items:center;justify-content:center;text-align:center;flex-direction:column}
+    .sigil{display:none}
     h1{font-family:'Uncial Antiqua', serif;margin:0;font-size:20px}
     p.lead{margin:0;color:var(--muted);font-size:13px}
 
-    .panel{background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);border-radius:12px;padding:16px;border:1px solid rgba(255,255,255,0.035);box-shadow:0 8px 40px rgba(0,0,0,0.7)}
+    .panel{width:100%;background:linear-gradient(180deg, rgba(12,12,14,0.82), rgba(8,8,10,0.72));border-radius:18px;padding:18px;border:1px solid rgba(255,255,255,0.055);box-shadow:0 18px 60px rgba(0,0,0,0.58);backdrop-filter:blur(10px)}
 
     label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
     input,textarea,button{background:transparent;border:1px solid rgba(255,255,255,0.05);color:inherit;padding:10px 12px;border-radius:8px;outline:none}
     input::placeholder,textarea::placeholder{color:rgba(255,255,255,0.25)}
     textarea{min-height:120px;resize:vertical}
 
-    .row{display:flex;gap:12px;flex-wrap:wrap}
+    .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
     .small{flex:1 1 160px}
-    .actions{display:flex;gap:8px;align-items:center;margin-top:10px}
-    button.primary{background:linear-gradient(90deg,var(--accent),#5a2bff);border:0;padding:12px 16px;color:white;font-weight:700;box-shadow:0 8px 30px rgba(139,75,255,0.12);cursor:pointer}
-    button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.03);color:var(--muted);padding:10px}
+    .field{width:100%}
+    .field-note{margin-top:6px;color:rgba(255,255,255,0.45);font-size:11px;letter-spacing:0.04em;text-transform:uppercase}
+    .actions{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:14px;flex-wrap:wrap}
+    button.primary{background:linear-gradient(90deg,var(--accent),#5a2bff);border:0;padding:13px 18px;color:white;font-weight:700;box-shadow:0 8px 30px rgba(139,75,255,0.18);cursor:pointer}
+    button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.07);color:var(--muted);padding:10px 14px}
 
     /* small orb preview */
-    .stage-preview{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;gap:10px}
-    .orb{width:120px;height:120px;border-radius:999px;background:radial-gradient(circle at 30% 30%, rgba(255,255,255,0.05), rgba(139,75,255,0.04));display:flex;align-items:center;justify-content:center;position:relative}
+    .stage-preview{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 18px;gap:10px;text-align:center}
+    .orb{width:120px;height:120px;border-radius:999px;background:radial-gradient(circle at 30% 30%, rgba(255,255,255,0.05), rgba(139,75,255,0.04));display:flex;align-items:center;justify-content:center;position:relative;box-shadow:0 0 60px rgba(139,75,255,0.12)}
 
     .muted{color:var(--muted)}
 
@@ -62,9 +104,18 @@
     .runes{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen}
     .runes svg{width:100%;height:100%;opacity:0.08;filter:blur(0.6px)}
 
-    @media(min-width:820px){
-      .wrap{grid-template-columns:360px 1fr}
-      .sigil{width:88px;height:88px}
+    .dots{display:inline-flex;gap:5px;vertical-align:middle;margin-left:6px}
+    .dots > span{width:7px;height:7px;border-radius:999px;background:rgba(255,255,255,0.35);display:inline-block;animation:dots 1s infinite ease-in-out}
+    .dots > span:nth-child(2){animation-delay:0.14s}
+    .dots > span:nth-child(3){animation-delay:0.28s}
+    @keyframes dots{0%,100%{transform:translateY(0);opacity:0.35}50%{transform:translateY(-5px);opacity:1}}
+
+    @media(min-width:760px){
+      body{padding:0 28px 42px}
+      .wrap{max-width:640px;padding-top:34vh}
+      header{flex-direction:row;text-align:left;justify-content:flex-start}
+      .sigil{display:block;width:88px;height:88px;flex:0 0 88px}
+      .actions{justify-content:flex-start}
     }
   </style>
 </head>
@@ -81,17 +132,14 @@
 
       <form id="oracleForm" class="mt">
         <div class="row">
-          <div class="small">
+          <div class="small field">
             <label for="name">Name (optional)</label>
             <input id="name" name="name" placeholder="—" />
           </div>
-          <div style="flex:0 0 160px;">
-            <label for="birthday">Birthday (optional)</label>
+          <div class="field">
+            <label for="birthday">Birth date (optional)</label>
             <input id="birthday" name="birthday" type="date" />
-          </div>
-          <div style="flex:0 0 84px;">
-            <label for="age">Age (optional)</label>
-            <input id="age" name="age" type="number" min="0" placeholder="—" />
+            <div class="field-note">The Oracle will draw the age from the date you offer.</div>
           </div>
         </div>
 
@@ -221,14 +269,13 @@
       e.preventDefault();
       const name = form.name.value.trim();
       const birthday = form.birthday.value || null;
-      const age = form.age.value || null;
       const question = form.question.value.trim();
       if(!question) return;
 
       disableForm(true); showOverlay(); setOrbPulse(true); showThinkingSequenceOverlay();
       overlaySub.innerHTML = 'The Oracle is gathering signs <span class="dots"><span></span><span></span><span></span></span>';
 
-      const send = { name, birthday, age, question };
+      const send = { name, birthday, question };
       // keep adding small live thoughts until response
       let pulse = 0; const pi = setInterval(()=>{ pulse++; addThought(['Sensing','Arranging','Weaving'][pulse%3] + ' — ' + new Date().toLocaleTimeString()); if(pulse>6) clearInterval(pi); }, 900);
 
@@ -243,7 +290,7 @@
     });
 
     backBtn.addEventListener('click', ()=>{ hideOverlay(); });
-    clearBtn.addEventListener('click', ()=>{ form.name.value=''; form.birthday.value=''; form.age.value=''; form.question.value=''; overlayThoughts.innerHTML=''; overlayAnswer.hidden=true; overlaySub.textContent='Listening to the weave of signs.' });
+    clearBtn.addEventListener('click', ()=>{ form.name.value=''; form.birthday.value=''; form.question.value=''; overlayThoughts.innerHTML=''; overlayAnswer.hidden=true; overlaySub.textContent='Listening to the weave of signs.' });
   </script>
 </body>
 </html>
