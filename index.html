@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Oracle — Ask</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Uncial+Antiqua&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#040203; --panel:#0b0b0c; --muted:#9b9b9b; --accent:#8b4bff; --glow:rgba(139,75,255,0.12);
+    }
+    html,body{height:100%;}
+    body{
+      margin:0; font-family:"Cinzel", serif; background:radial-gradient(ellipse at center, rgba(255,255,255,0.015) 0%, transparent 30%),var(--bg); color:#efeef0; -webkit-font-smoothing:antialiased; display:flex;align-items:flex-start;justify-content:center;padding:18px;
+    }
+
+    .wrap{width:100%;max-width:980px;display:grid;grid-template-columns:1fr;gap:14px}
+
+    header{display:flex;gap:12px;align-items:center}
+    .sigil{width:64px;height:64px;border-radius:12px;background:#000 center/cover no-repeat url('oracle.png');box-shadow:0 6px 30px rgba(0,0,0,0.75), 0 0 30px var(--glow);border:1px solid rgba(255,255,255,0.03);flex:0 0 64px}
+    h1{font-family:'Uncial Antiqua', serif;margin:0;font-size:20px}
+    p.lead{margin:0;color:var(--muted);font-size:13px}
+
+    .panel{background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);border-radius:12px;padding:16px;border:1px solid rgba(255,255,255,0.035);box-shadow:0 8px 40px rgba(0,0,0,0.7)}
+
+    label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+    input,textarea,button{background:transparent;border:1px solid rgba(255,255,255,0.05);color:inherit;padding:10px 12px;border-radius:8px;outline:none}
+    input::placeholder,textarea::placeholder{color:rgba(255,255,255,0.25)}
+    textarea{min-height:120px;resize:vertical}
+
+    .row{display:flex;gap:12px;flex-wrap:wrap}
+    .small{flex:1 1 160px}
+    .actions{display:flex;gap:8px;align-items:center;margin-top:10px}
+    button.primary{background:linear-gradient(90deg,var(--accent),#5a2bff);border:0;padding:12px 16px;color:white;font-weight:700;box-shadow:0 8px 30px rgba(139,75,255,0.12);cursor:pointer}
+    button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.03);color:var(--muted);padding:10px}
+
+    /* small orb preview */
+    .stage-preview{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;gap:10px}
+    .orb{width:120px;height:120px;border-radius:999px;background:radial-gradient(circle at 30% 30%, rgba(255,255,255,0.05), rgba(139,75,255,0.04));display:flex;align-items:center;justify-content:center;position:relative}
+
+    .muted{color:var(--muted)}
+
+    /* Full-screen oracle overlay */
+    .overlay{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:28px;opacity:0;pointer-events:none;transition:opacity 320ms ease}
+    .overlay.show{opacity:1;pointer-events:auto}
+    .overlay::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 40% 30%, rgba(139,75,255,0.06), transparent 20%), repeating-conic-gradient(from 0deg, rgba(255,255,255,0.02) 0 2deg, transparent 2deg 8deg);mix-blend-mode:overlay}
+    .overlay-backdrop{position:absolute;inset:0;background:linear-gradient(180deg, rgba(0,0,0,0.6), rgba(0,0,0,0.85));backdrop-filter:blur(3px)}
+
+    .overlay-inner{position:relative;z-index:10;max-width:900px;width:100%;display:flex;flex-direction:column;align-items:center;gap:18px}
+    .overlay-orb{width:180px;height:180px;border-radius:999px;background:radial-gradient(circle at 35% 30%, rgba(255,255,255,0.06), rgba(123,60,255,0.06));box-shadow:0 18px 80px rgba(139,75,255,0.16), inset 0 0 90px rgba(139,75,255,0.06)}
+
+    .overlay-title{font-size:18px;font-family:'Uncial Antiqua',serif}
+    .overlay-sub{color:var(--muted);font-size:14px}
+
+    .overlay-thoughts{max-height:180px;overflow:auto;width:100%;text-align:center;color:rgba(255,255,255,0.9)}
+    .overlay-answer{background:linear-gradient(180deg, rgba(255,255,255,0.015), transparent);border-radius:12px;padding:18px;border:1px solid rgba(255,255,255,0.03);font-size:16px;max-width:820px;min-height:120px}
+
+    .typing::after{content:'|';margin-left:6px;color:var(--accent);animation:blink 1s steps(1) infinite}
+    @keyframes blink{50%{opacity:0}}
+
+    .runes{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen}
+    .runes svg{width:100%;height:100%;opacity:0.08;filter:blur(0.6px)}
+
+    @media(min-width:820px){
+      .wrap{grid-template-columns:360px 1fr}
+      .sigil{width:88px;height:88px}
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="panel">
+      <header>
+        <div class="sigil" aria-hidden></div>
+        <div>
+          <h1>The Oracle</h1>
+          <p class="lead">Speak your intent. The Oracle listens.</p>
+        </div>
+      </header>
+
+      <form id="oracleForm" class="mt">
+        <div class="row">
+          <div class="small">
+            <label for="name">Name (optional)</label>
+            <input id="name" name="name" placeholder="—" />
+          </div>
+          <div style="flex:0 0 160px;">
+            <label for="birthday">Birthday (optional)</label>
+            <input id="birthday" name="birthday" type="date" />
+          </div>
+          <div style="flex:0 0 84px;">
+            <label for="age">Age (optional)</label>
+            <input id="age" name="age" type="number" min="0" placeholder="—" />
+          </div>
+        </div>
+
+        <div style="margin-top:12px">
+          <label for="question">Question for the Oracle</label>
+          <textarea id="question" name="question" placeholder="Pose your question to the Oracle..." required></textarea>
+        </div>
+
+        <div class="actions">
+          <button class="primary" type="submit">Ask the Oracle</button>
+          <button class="ghost" type="button" id="clearBtn">Clear</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel stage-preview">
+      <div class="orb" aria-hidden></div>
+      <div class="muted">When you ask, the whole realm bends to listen.</div>
+    </section>
+  </main>
+
+  <!-- Full-page Oracle overlay -->
+  <div id="oracleOverlay" class="overlay" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="overlay-backdrop"></div>
+    <div class="overlay-inner panel">
+      <div class="runes" aria-hidden>
+        <svg viewBox="0 0 800 800" preserveAspectRatio="xMidYMid meet">
+          <g fill="none" stroke="#fff" stroke-width="1">
+            <circle cx="400" cy="400" r="320" stroke-opacity="0.08" />
+            <circle cx="400" cy="400" r="240" stroke-opacity="0.06" />
+            <circle cx="400" cy="400" r="160" stroke-opacity="0.04" />
+            <path d="M400 80 L420 140 L480 140 L430 180" stroke-opacity="0.03" />
+            <!-- small runes -->
+            <g stroke-opacity="0.06">
+              <path d="M200 400 L230 420 M600 400 L570 420" />
+              <path d="M400 200 L420 230 M400 600 L420 570" />
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <div class="overlay-orb" id="overlayOrb"></div>
+      <div class="overlay-title">The Oracle communes...</div>
+      <div class="overlay-sub" id="overlaySub">Listening to the weave of signs.</div>
+
+      <div class="overlay-thoughts" id="overlayThoughts" aria-live="polite"></div>
+
+      <div class="overlay-answer" id="overlayAnswer" hidden></div>
+
+      <div style="display:flex;gap:8px;margin-top:6px">
+        <button id="backBtn" class="ghost" type="button">Return</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('oracleForm');
+    const clearBtn = document.getElementById('clearBtn');
+    const overlay = document.getElementById('oracleOverlay');
+    const overlayThoughts = document.getElementById('overlayThoughts');
+    const overlayAnswer = document.getElementById('overlayAnswer');
+    const overlaySub = document.getElementById('overlaySub');
+    const backBtn = document.getElementById('backBtn');
+    const overlayOrb = document.getElementById('overlayOrb');
+
+    function disableForm(dis){
+      Array.from(form.elements).forEach(el=>el.disabled = !!dis);
+    }
+
+    function showOverlay(){
+      overlay.classList.add('show');
+      overlay.setAttribute('aria-hidden','false');
+      overlayThoughts.innerHTML = '';
+      overlayAnswer.hidden = true; overlayAnswer.textContent = '';
+      overlaySub.textContent = 'Listening to the weave of signs.';
+      document.body.style.overflow = 'hidden';
+    }
+
+    function hideOverlay(){
+      overlay.classList.remove('show');
+      overlay.setAttribute('aria-hidden','true');
+      document.body.style.overflow = '';
+      disableForm(false);
+    }
+
+    function setOrbPulse(on){
+      overlayOrb.style.transition = 'transform 0.45s, box-shadow 0.45s';
+      if(on){ overlayOrb.style.transform='scale(1.06)'; overlayOrb.style.boxShadow='0 30px 120px rgba(139,75,255,0.18), inset 0 0 90px rgba(139,75,255,0.06)'; }
+      else { overlayOrb.style.transform='scale(1)'; overlayOrb.style.boxShadow=''; }
+    }
+
+    function addThought(text, delay=0){
+      setTimeout(()=>{
+        const el = document.createElement('div'); el.textContent = text; overlayThoughts.appendChild(el); overlayThoughts.scrollTop = overlayThoughts.scrollHeight;
+      }, delay);
+    }
+
+    function showThinkingSequenceOverlay(){
+      addThought('Opening the gate... ', 120);
+      addThought('Counting the runes...', 520);
+      addThought('Listening to the tremor of chance...', 980);
+    }
+
+    async function askOracle(data){
+      try{
+        const resp = await fetch('/api/oracle', {
+          method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(data)
+        });
+        if(!resp.ok) throw new Error('bad response');
+        return await resp.json();
+      }catch(err){
+        return { error:true, message: 'Could not reach the oracle.' };
+      }
+    }
+
+    function typeOut(text, el, ms=18){
+      el.hidden = false; el.textContent = ''; el.classList.add('typing');
+      return new Promise(resolve=>{
+        let i=0; const id = setInterval(()=>{
+          el.textContent += text.charAt(i); i++;
+          if(i>=text.length){ clearInterval(id); el.classList.remove('typing'); resolve(); }
+        }, ms);
+      });
+    }
+
+    form.addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const name = form.name.value.trim();
+      const birthday = form.birthday.value || null;
+      const age = form.age.value || null;
+      const question = form.question.value.trim();
+      if(!question) return;
+
+      disableForm(true); showOverlay(); setOrbPulse(true); showThinkingSequenceOverlay();
+      overlaySub.innerHTML = 'The Oracle is gathering signs <span class="dots"><span></span><span></span><span></span></span>';
+
+      const send = { name, birthday, age, question };
+      // keep adding small live thoughts until response
+      let pulse = 0; const pi = setInterval(()=>{ pulse++; addThought(['Sensing','Arranging','Weaving'][pulse%3] + ' — ' + new Date().toLocaleTimeString()); if(pulse>6) clearInterval(pi); }, 900);
+
+      const res = await askOracle(send);
+      clearInterval(pi); setOrbPulse(false);
+
+      if(res.error){ overlaySub.textContent = 'The oracle was disturbed.'; await typeOut(res.message || 'A shadowed reply: try again later.', overlayAnswer); return; }
+
+      overlaySub.textContent = 'The oracle speaks:';
+      const text = res.reading || (res.raw && res.raw.choices && res.raw.choices[0] && res.raw.choices[0].message && res.raw.choices[0].message.content) || res.message || 'The oracle is silent.';
+      await typeOut(text, overlayAnswer, 18);
+    });
+
+    backBtn.addEventListener('click', ()=>{ hideOverlay(); });
+    clearBtn.addEventListener('click', ()=>{ form.name.value=''; form.birthday.value=''; form.age.value=''; form.question.value=''; overlayThoughts.innerHTML=''; overlayAnswer.hidden=true; overlaySub.textContent='Listening to the weave of signs.' });
+  </script>
+</body>
+</html>
