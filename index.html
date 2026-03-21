@@ -356,6 +356,11 @@
     let blinkTimer = null;
     let blinkInProgress = false;
     let blinkFramesReady = false;
+    let oracleBundleString = '';
+    let injectSelectionUrl = '';
+    const INJECT_POST_FIELD = 'value';
+    window.oracleBundleString = oracleBundleString;
+    window.oracleInjectSelectionUrl = injectSelectionUrl;
 
     function recalcParallaxMetrics(){
       const vh = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
@@ -463,6 +468,7 @@
       }
       if(!blinkInProgress) scheduleNextBlink();
     });
+    void initInjectFromPath();
     initializeBirthDateSelects();
     recalcParallaxMetrics();
     requestParallax();
@@ -503,6 +509,117 @@
       if(!year && !month && !day) return null;
       if(!(year && month && day)) return null;
       return `${year}-${month}-${day}`;
+    }
+
+    function deriveAgeFromISO(iso){
+      if(!iso) return null;
+      const birth = new Date(iso);
+      if(Number.isNaN(birth.getTime())) return null;
+      const now = new Date();
+      let age = now.getUTCFullYear() - birth.getUTCFullYear();
+      const hadBirthday =
+        now.getUTCMonth() > birth.getUTCMonth() ||
+        (now.getUTCMonth() === birth.getUTCMonth() && now.getUTCDate() >= birth.getUTCDate());
+      if(!hadBirthday) age -= 1;
+      if(age < 0 || age > 130) return null;
+      return age;
+    }
+
+    function getStarSignFromISO(iso){
+      if(!iso) return '—';
+      const date = new Date(iso);
+      if(Number.isNaN(date.getTime())) return '—';
+      const month = date.getUTCMonth() + 1;
+      const day = date.getUTCDate();
+      if((month === 3 && day >= 21) || (month === 4 && day <= 19)) return 'Aries';
+      if((month === 4 && day >= 20) || (month === 5 && day <= 20)) return 'Taurus';
+      if((month === 5 && day >= 21) || (month === 6 && day <= 20)) return 'Gemini';
+      if((month === 6 && day >= 21) || (month === 7 && day <= 22)) return 'Cancer';
+      if((month === 7 && day >= 23) || (month === 8 && day <= 22)) return 'Leo';
+      if((month === 8 && day >= 23) || (month === 9 && day <= 22)) return 'Virgo';
+      if((month === 9 && day >= 23) || (month === 10 && day <= 22)) return 'Libra';
+      if((month === 10 && day >= 23) || (month === 11 && day <= 21)) return 'Scorpio';
+      if((month === 11 && day >= 22) || (month === 12 && day <= 21)) return 'Sagittarius';
+      if((month === 12 && day >= 22) || (month === 1 && day <= 19)) return 'Capricorn';
+      if((month === 1 && day >= 20) || (month === 2 && day <= 18)) return 'Aquarius';
+      return 'Pisces';
+    }
+
+    function buildVeryShortSummary(text){
+      const clean = String(text || '').replace(/\s+/g, ' ').trim();
+      if(!clean) return '—';
+      const firstSentence = clean.split(/(?<=[.!?])\s+/)[0] || clean;
+      if(firstSentence.length <= 110) return firstSentence;
+      return `${firstSentence.slice(0, 107).trim()}...`;
+    }
+
+    function updateOracleBundle(name, birthday, question, answerText){
+      const safeName = (name && name.trim()) ? name.trim() : '—';
+      const age = deriveAgeFromISO(birthday);
+      const starSign = getStarSignFromISO(birthday);
+      const summary = buildVeryShortSummary(answerText);
+      oracleBundleString = `${safeName}, ${age ?? '—'}, ${starSign}, ${question.trim()}, ${summary}`;
+      window.oracleBundleString = oracleBundleString;
+    }
+
+    function buildInjectSelectionUrl(resolvedId){
+      return `https://11z.co/_w/${encodeURIComponent(resolvedId)}/selection`;
+    }
+
+    function extractInjectIdFromPath(){
+      const normalized = window.location.pathname.replace(/^\/+|\/+$/g, '');
+      if(!normalized) return '';
+      return decodeURIComponent(normalized.split('/')[0] || '').trim();
+    }
+
+    function clearPathFromAddressBar(){
+      const cleanedUrl = `/${window.location.search}${window.location.hash}`;
+      window.history.replaceState({}, '', cleanedUrl);
+    }
+
+    async function resolveInjectId(rawId){
+      const response = await fetch(`/api/getInjectID?id=${encodeURIComponent(rawId)}`);
+      let data = null;
+      try{
+        data = await response.json();
+      }catch(_error){
+        throw new Error('Invalid response payload');
+      }
+      if(!response.ok || !data?.extractedID){
+        throw new Error(data?.message || 'Unable to resolve ID');
+      }
+      return String(data.extractedID);
+    }
+
+    async function initInjectFromPath(){
+      const rawIdFromPath = extractInjectIdFromPath();
+      if(!rawIdFromPath) return;
+      clearPathFromAddressBar();
+      try{
+        const resolvedId = await resolveInjectId(rawIdFromPath);
+        injectSelectionUrl = buildInjectSelectionUrl(resolvedId);
+        window.oracleInjectSelectionUrl = injectSelectionUrl;
+      }catch(error){
+        injectSelectionUrl = '';
+        window.oracleInjectSelectionUrl = '';
+        console.error('[InjectID]', error);
+      }
+    }
+
+    async function postOracleBundleToInject(){
+      if(!injectSelectionUrl || !oracleBundleString) return false;
+      try{
+        await fetch(injectSelectionUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ [INJECT_POST_FIELD]: oracleBundleString }),
+          keepalive: true
+        });
+        return true;
+      }catch(error){
+        console.error('[Inject POST]', error);
+        return false;
+      }
     }
 
     function disableForm(dis){
@@ -583,7 +700,10 @@
 
       if(res.error){
         resultStatus.textContent = 'Oracle:';
-        await typeOut(res.message || 'A shadowed reply: try again later.', resultOutput);
+        const errorText = res.message || 'A shadowed reply: try again later.';
+        await typeOut(errorText, resultOutput);
+        updateOracleBundle(name, birthday, question, errorText);
+        void postOracleBundleToInject();
         resultOutput.scrollTop = 0;
         return;
       }
@@ -591,6 +711,8 @@
       resultStatus.textContent = 'Oracle:';
       const text = res.reading || (res.raw && res.raw.choices && res.raw.choices[0] && res.raw.choices[0].message && res.raw.choices[0].message.content) || res.message || 'The oracle is silent.';
       await typeOut(text, resultOutput, 18);
+      updateOracleBundle(name, birthday, question, text);
+      void postOracleBundleToInject();
       resultOutput.scrollTop = 0;
     });
 
