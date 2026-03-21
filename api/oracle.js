@@ -29,7 +29,7 @@ module.exports = async (req, res) => {
     }
 
     const messages = [
-      { role: 'system', content: 'You are an ancient oracle. Provide a mysterious, poetic reading in 2-4 short paragraphs. Answer the question clearly while preserving mystic tone. Avoid markdown headings and lists.' },
+      { role: 'system', content: 'You are an ancient oracle. Provide a mysterious, poetic reading in 1 paragraph. Answer the question clearly while preserving mystic tone. Avoid markdown headings and lists.' },
       { role: 'user', content: `Name: ${name || '—'}\nBirth date: ${birthday || '—'}\nDerived age: ${derivedAge ?? '—'}\nQuestion: ${String(question).trim()}` }
     ];
 
