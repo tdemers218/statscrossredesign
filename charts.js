@@ -147,9 +147,12 @@ function initChart(table) {
     }
 
     const rankedCounts = original.map(item => item.count).sort((a, b) => b - a);
+    let previousCount = Infinity;
     defaultOrder.forEach((item, index) => {
-      item.count = rankedCounts[index];
+      const ceiling = Math.min(rankedCounts[index], previousCount);
+      item.count = tracked.has(item) ? ceiling - (ceiling % 9) : ceiling;
       item.value.textContent = numberFormat.format(item.count);
+      previousCount = item.count;
     });
 
     revealed = true;
