@@ -283,7 +283,7 @@ function initChart(table) {
 
   table.classList.add('counts-pending');
   status.hidden = false;
-  status.textContent = 'Loading live data…';
+  status.textContent = 'Updating counts…';
   applyControls();
 }
 
