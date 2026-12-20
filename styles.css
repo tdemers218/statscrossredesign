@@ -290,7 +290,8 @@ main { padding-block-end: max(76px, calc(env(safe-area-inset-bottom, 0px) + 64px
   position: fixed;
   z-index: 2;
   inset-block-end: max(16px, env(safe-area-inset-bottom));
-  inset-inline-end: max(16px, env(safe-area-inset-right));
+  inset-inline: 0;
+  margin-inline: auto;
   display: grid;
   place-items: center;
   width: 44px;

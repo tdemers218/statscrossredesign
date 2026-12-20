@@ -8,7 +8,7 @@ const notice = document.querySelector('#cookie-notice');
 const backToTop = document.querySelector('.back-to-top');
 if (backToTop) {
   const updateBackToTop = () => {
-    backToTop.hidden = window.scrollY < window.innerHeight;
+    backToTop.hidden = window.scrollY < Math.min(220, window.innerHeight * 0.3);
   };
   window.addEventListener('scroll', updateBackToTop, { passive: true });
   window.addEventListener('resize', updateBackToTop);
