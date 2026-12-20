@@ -5,6 +5,48 @@ const candidateDepthRatio = 0.4;
 const earliestCandidateIndex = 4;
 const notice = document.querySelector('#cookie-notice');
 
+let returnFrame;
+const returnCallbacks = [];
+
+function finishReturn(completed) {
+  if (returnFrame !== undefined) cancelAnimationFrame(returnFrame);
+  returnFrame = undefined;
+  window.dispatchEvent(new Event('statscross-return-end'));
+  for (const callback of returnCallbacks.splice(0)) callback(completed);
+}
+
+function returnToTop(complete) {
+  if (complete) returnCallbacks.push(complete);
+  if (returnFrame !== undefined) return;
+
+  const start = window.scrollY;
+  if (!start || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    window.scrollTo(0, 0);
+    finishReturn(true);
+    return;
+  }
+
+  const startedAt = performance.now();
+  const duration = Math.min(850, 360 + Math.sqrt(start) * 4);
+  function frame(now) {
+    const progress = Math.min(1, (now - startedAt) / duration);
+    const easing = progress * progress * (3 - 2 * progress);
+    window.scrollTo(0, start * (1 - easing));
+    if (progress < 1) returnFrame = requestAnimationFrame(frame);
+    else finishReturn(true);
+  }
+  returnFrame = requestAnimationFrame(frame);
+}
+
+function interruptReturn(event) {
+  if (returnFrame === undefined || event.target?.closest?.('.back-to-top')) return;
+  finishReturn(false);
+}
+
+for (const event of ['wheel', 'touchmove', 'pointerdown', 'keydown']) {
+  window.addEventListener(event, interruptReturn, { passive: true });
+}
+
 const backToTop = document.querySelector('.back-to-top');
 if (backToTop) {
   const updateBackToTop = () => {
@@ -13,6 +55,13 @@ if (backToTop) {
   window.addEventListener('scroll', updateBackToTop, { passive: true });
   window.addEventListener('resize', updateBackToTop);
   window.addEventListener('pageshow', updateBackToTop);
+  backToTop.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    event.preventDefault();
+    returnToTop(completed => {
+      if (completed) document.querySelector('#top')?.focus({ preventScroll: true });
+    });
+  });
   updateBackToTop();
 }
 
@@ -117,8 +166,6 @@ function initChart(table) {
   let revealed = false;
   let remembered = false;
   let timer;
-  let returnFrame;
-  let onReturnComplete;
   const loadingStartedAt = performance.now();
   let scrollOrigin = window.scrollY;
 
@@ -145,43 +192,10 @@ function initChart(table) {
       .filter(({ rect }) => rect.bottom > top && rect.top < bottom && rect.height > 0);
   }
 
-  function stopReturn() {
-    if (returnFrame === undefined) return;
-    cancelAnimationFrame(returnFrame);
-    returnFrame = undefined;
-    scrollOrigin = window.scrollY;
-    const complete = onReturnComplete;
-    onReturnComplete = undefined;
-    complete?.();
-  }
-
-  function returnToTop(complete) {
-    const start = window.scrollY;
-    if (!start || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      window.scrollTo(0, 0);
-      scrollOrigin = window.scrollY;
-      complete();
-      return;
-    }
-
-    onReturnComplete = complete;
-    const startedAt = performance.now();
-    const duration = Math.min(850, 360 + Math.sqrt(start) * 4);
-    function frame(now) {
-      const progress = Math.min(1, (now - startedAt) / duration);
-      const easing = progress * progress * (3 - 2 * progress);
-      window.scrollTo(0, start * (1 - easing));
-      scrollOrigin = window.scrollY;
-      if (progress < 1) returnFrame = requestAnimationFrame(frame);
-      else stopReturn();
-    }
-    returnFrame = requestAnimationFrame(frame);
-  }
-
   function reveal() {
     const bounds = viewport();
     const visible = getVisible(bounds, items);
-    if (!visible.length || document.hidden) return;
+    if (!visible.length || document.hidden || returnFrame !== undefined) return;
     const scrollDepth = items.indexOf(visible[0].item);
     const center = (bounds.top + bounds.bottom) / 2;
     const distance = rect => Math.abs((rect.top + rect.bottom) / 2 - center);
@@ -227,7 +241,7 @@ function initChart(table) {
   }
 
   function rememberChoice() {
-    if (document.hidden || remembered) return;
+    if (document.hidden || remembered || returnFrame !== undefined) return;
     const visible = getVisible(viewport(), tracked);
     if (visible.length !== 1) return;
     const { item, rect } = visible[0];
@@ -276,9 +290,10 @@ function initChart(table) {
   });
   filter?.addEventListener('change', applyControls);
   sort.addEventListener('change', applyControls);
-  for (const event of ['wheel', 'touchmove', 'pointerdown', 'keydown']) {
-    window.addEventListener(event, stopReturn, { passive: true });
-  }
+  window.addEventListener('statscross-return-end', () => {
+    scrollOrigin = window.scrollY;
+    if (!revealed) schedule();
+  });
   window.addEventListener('scroll', () => {
     if (returnFrame !== undefined || Math.abs(window.scrollY - scrollOrigin) < scrollTolerance) return;
     scrollOrigin = window.scrollY;
