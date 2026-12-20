@@ -282,8 +282,12 @@ function initChart(table) {
   });
 
   table.classList.add('counts-pending');
+  const dots = document.createElement('span');
+  dots.className = 'loading-dots';
+  dots.setAttribute('aria-hidden', 'true');
+  dots.textContent = '...';
+  status.replaceChildren('Updating counts', dots);
   status.hidden = false;
-  status.textContent = 'Updating counts…';
   applyControls();
 }
 

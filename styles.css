@@ -128,7 +128,20 @@ h2 { font-size: 1.25rem; letter-spacing: -.025em; }
   cursor: pointer;
 }
 .chart-select select:focus-visible { outline: none; }
-.chart-status { color: var(--muted); font-size: .8125rem; }
+.chart-status { color: var(--muted); font-size: .8125rem; white-space: nowrap; }
+.loading-dots {
+  display: inline-block;
+  font-family: ui-monospace, monospace;
+  animation: loading-ellipsis 1.2s steps(1, end) infinite;
+}
+@keyframes loading-ellipsis {
+  0% { clip-path: inset(0 66.67% 0 0); }
+  33.33% { clip-path: inset(0 33.33% 0 0); }
+  66.67%, 100% { clip-path: inset(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-dots { animation: none; }
+}
 table { width: 100%; border-collapse: collapse; text-align: left; }
 thead { background: var(--page); }
 th, td { padding: 9px 16px; border-top: 1px solid var(--edge); }
