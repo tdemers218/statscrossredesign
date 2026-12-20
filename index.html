@@ -15,8 +15,24 @@
 </header>
 <main class="wrap">
 <section class="overview" aria-labelledby="overview-title">
-  <h1 id="overview-title">Live stats across streaming platforms</h1>
-  <p>See what people are watching, listening to, and reading across 12 services.</p>
+  <div class="overview-layout">
+    <div class="overview-copy">
+      <h1 id="overview-title">Streaming stats in one place</h1>
+      <p>See what people are watching, listening to, and reading across 12 platforms.</p>
+      <a class="browse-link" href="#streaming-charts">Explore charts</a>
+    </div>
+    <section class="snapshot" aria-labelledby="snapshot-title">
+      <div class="snapshot-heading">
+        <h2 id="snapshot-title">Chart snapshot</h2>
+        <span class="sample">Sample data</span>
+      </div>
+      <ul class="snapshot-list">
+        <li><a href="film-tv.html"><img src="assets/severance.jpg" alt="" width="34" height="42"><span><strong>Severance</strong><small>Film &amp; TV</small></span><span class="snapshot-count"><strong>84,200</strong><small>viewers</small></span></a></li>
+        <li><a href="music.html"><img src="assets/espresso.jpg" alt="" width="34" height="34"><span><strong>Espresso</strong><small>Music</small></span><span class="snapshot-count"><strong>92,400</strong><small>listeners</small></span></a></li>
+        <li><a href="books.html"><img src="assets/hail-mary.jpg" alt="" width="34" height="42"><span><strong>Project Hail Mary</strong><small>Books</small></span><span class="snapshot-count"><strong>12,800</strong><small>reads &amp; listens</small></span></a></li>
+      </ul>
+    </section>
+  </div>
   <ul class="platforms platform-showcase" aria-label="Streaming platforms">
     <li><img src="assets/netflix.png" alt="" width="28" height="28">Netflix</li>
     <li><img src="assets/prime.png" alt="" width="28" height="28">Prime Video</li>
@@ -33,7 +49,7 @@
   </ul>
 </section>
 <div class="chart-heading">
-  <h2>Streaming charts</h2>
+  <h2 id="streaming-charts" tabindex="-1">Streaming charts</h2>
   <p class="sample">Sample counts</p>
 </div>
 <div class="categories">
