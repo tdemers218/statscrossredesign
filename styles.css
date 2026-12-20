@@ -314,33 +314,34 @@ main { padding-block-end: max(76px, calc(env(safe-area-inset-bottom, 0px) + 64px
 .inject-status { margin: 12px 0; }
 
 .chart-toast {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
-  width: min(100%, 400px);
-  padding: 12px 14px;
-  border: 1px solid var(--accent);
-  border-radius: 10px;
-  background: var(--tint);
-  box-shadow: 0 6px 20px #20282d23;
+  gap: 6px 10px;
+  max-width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 3px 12px #20282d18;
   color: var(--ink);
-  font-size: 1rem;
+  font-size: .9375rem;
 }
 .chart-toast-check {
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  background: var(--accent);
-  color: white;
+  background: var(--tint);
+  color: var(--accent);
   font-size: .875rem;
 }
 .chart-toast-timing {
   color: var(--muted);
   font-size: .8125rem;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 @media (max-width: 640px), (pointer: coarse) {
   .feedback-stack:has(.chart-toast) {
