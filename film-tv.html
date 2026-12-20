@@ -23,7 +23,27 @@
   <ul class="platforms" aria-label="Platforms shown"><li><img src="assets/netflix.png" alt="" width="22" height="22">Netflix</li><li><img src="assets/prime.png" alt="" width="22" height="22">Prime Video</li><li><img src="assets/hbo.png" alt="" width="22" height="22">HBO Max</li><li><img src="assets/disney.jpg" alt="" width="22" height="22">Disney+</li><li><img src="assets/paramount.png" alt="" width="22" height="22">Paramount+</li></ul>
 </div>
 <section class="panel detail film-tv" aria-label="Film &amp; TV tracker">
-  <div class="chart-bar"><p class="sample"><span id="title-count" aria-live="polite">400 titles</span> · <span id="chart-status" role="status">Sample counts</span></p><div class="chart-controls"><label>Type <select id="chart-filter"><option value="all">All titles</option><option value="movies">Movies</option><option value="tv">TV</option></select></label><label>Sort <select id="chart-sort"><option value="default">Default</option><option value="title-asc">Title A–Z</option><option value="title-desc">Title Z–A</option><option value="count-desc">Count high to low</option><option value="count-asc">Count low to high</option></select></label></div></div>
+  <div class="chart-bar">
+    <div class="chart-controls">
+      <label class="chart-control"><span>Type</span><span class="chart-select">
+        <select id="chart-filter">
+          <option value="all">All types</option>
+          <option value="movies">Movies</option>
+          <option value="tv">TV</option>
+        </select>
+      </span></label>
+      <label class="chart-control"><span>Sort</span><span class="chart-select">
+        <select id="chart-sort">
+          <option value="default">Default</option>
+          <option value="title-asc">Title A–Z</option>
+          <option value="title-desc">Title Z–A</option>
+          <option value="count-desc">Count high to low</option>
+          <option value="count-asc">Count low to high</option>
+        </select>
+      </span></label>
+    </div>
+    <p class="chart-status" id="chart-status" role="status" hidden></p>
+  </div>
   <table id="category-chart" data-category="Film &amp; TV" aria-label="Film &amp; TV sample chart">
   <thead><tr><th scope="col">Title</th><th scope="col">Viewers</th></tr></thead>
   <tbody>

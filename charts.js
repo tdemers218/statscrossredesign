@@ -80,7 +80,6 @@ function initChart(table) {
   const bar = document.querySelector('.chart-bar');
   const filter = document.querySelector('#chart-filter');
   const sort = document.querySelector('#chart-sort');
-  const count = document.querySelector('#title-count');
   const status = document.querySelector('#chart-status');
   const category = document.querySelector('main h1').textContent;
   const collator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true });
@@ -203,7 +202,7 @@ function initChart(table) {
     else applyControls();
     table.classList.remove('counts-pending');
     document.documentElement.classList.remove('chart-enhanced');
-    status.textContent = 'Sample counts';
+    status.hidden = true;
 
     const elapsed = ((performance.now() - loadingStartedAt) / 1000).toFixed(1);
     returnToTop(() => {
@@ -251,7 +250,6 @@ function initChart(table) {
       items.sort((a, b) => direction * (a.count - b.count));
     }
     show(items);
-    count.textContent = items.length + ' titles';
     if (!revealed) schedule();
   }
 
@@ -284,6 +282,7 @@ function initChart(table) {
   });
 
   table.classList.add('counts-pending');
+  status.hidden = false;
   status.textContent = 'Loading live data…';
   applyControls();
 }

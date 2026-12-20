@@ -23,7 +23,20 @@
   <ul class="platforms" aria-label="Platforms shown"><li><img src="assets/kindle.png" alt="" width="22" height="22">Kindle</li><li><img src="assets/audible.png" alt="" width="22" height="22">Audible</li><li><img src="assets/apple-books.png" alt="" width="22" height="22">Apple Books</li><li><img src="assets/libby.png" alt="" width="22" height="22">Libby</li></ul>
 </div>
 <section class="panel detail books" aria-label="Books tracker">
-  <div class="chart-bar"><p class="sample"><span id="title-count" aria-live="polite">300 titles</span> · <span id="chart-status" role="status">Sample counts</span></p><div class="chart-controls"><label>Sort <select id="chart-sort"><option value="default">Default</option><option value="title-asc">Title A–Z</option><option value="title-desc">Title Z–A</option><option value="count-desc">Count high to low</option><option value="count-asc">Count low to high</option></select></label></div></div>
+  <div class="chart-bar">
+    <div class="chart-controls">
+      <label class="chart-control"><span>Sort</span><span class="chart-select">
+        <select id="chart-sort">
+          <option value="default">Default</option>
+          <option value="title-asc">Title A–Z</option>
+          <option value="title-desc">Title Z–A</option>
+          <option value="count-desc">Count high to low</option>
+          <option value="count-asc">Count low to high</option>
+        </select>
+      </span></label>
+    </div>
+    <p class="chart-status" id="chart-status" role="status" hidden></p>
+  </div>
   <table id="category-chart" data-category="Books" aria-label="Books sample chart">
   <thead><tr><th scope="col">Title</th><th scope="col">Readers &amp; listeners</th></tr></thead>
   <tbody>

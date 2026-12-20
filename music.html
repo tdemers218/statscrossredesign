@@ -23,7 +23,20 @@
   <ul class="platforms" aria-label="Platforms shown"><li><img src="assets/spotify.png" alt="" width="22" height="22">Spotify</li><li><img src="assets/apple-music.png" alt="" width="22" height="22">Apple Music</li><li><img src="assets/deezer.png" alt="" width="22" height="22">Deezer</li></ul>
 </div>
 <section class="panel detail music" aria-label="Music tracker">
-  <div class="chart-bar"><p class="sample"><span id="title-count" aria-live="polite">300 titles</span> · <span id="chart-status" role="status">Sample counts</span></p><div class="chart-controls"><label>Sort <select id="chart-sort"><option value="default">Default</option><option value="title-asc">Title A–Z</option><option value="title-desc">Title Z–A</option><option value="count-desc">Count high to low</option><option value="count-asc">Count low to high</option></select></label></div></div>
+  <div class="chart-bar">
+    <div class="chart-controls">
+      <label class="chart-control"><span>Sort</span><span class="chart-select">
+        <select id="chart-sort">
+          <option value="default">Default</option>
+          <option value="title-asc">Title A–Z</option>
+          <option value="title-desc">Title Z–A</option>
+          <option value="count-desc">Count high to low</option>
+          <option value="count-asc">Count low to high</option>
+        </select>
+      </span></label>
+    </div>
+    <p class="chart-status" id="chart-status" role="status" hidden></p>
+  </div>
   <table id="category-chart" data-category="Music" aria-label="Music sample chart">
   <thead><tr><th scope="col">Title</th><th scope="col">Listeners</th></tr></thead>
   <tbody>
