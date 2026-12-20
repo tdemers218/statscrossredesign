@@ -1,6 +1,8 @@
 const pauseToReveal = 3500;
 const pauseToRemember = 1200;
 const scrollTolerance = 8;
+const candidateDepthRatio = 0.4;
+const earliestCandidateIndex = 4;
 const notice = document.querySelector('#cookie-notice');
 
 function readPreference() {
@@ -48,25 +50,28 @@ for (const image of document.querySelectorAll('img.cover')) {
   }
 }
 
-function redistribute(order, priority, gap) {
-  const chosen = new Set(priority);
-  const remaining = order.filter(item => !chosen.has(item));
+function redistribute(order, priority, gap, scrollDepth) {
+  if (order.length <= earliestCandidateIndex || !priority.length) {
+    return { result: order, tracked: new Set() };
+  }
+  const firstIndex = Math.min(
+    order.length - 1,
+    Math.max(earliestCandidateIndex, Math.round(scrollDepth * candidateDepthRatio))
+  );
+  const capacity = 1 + Math.floor((order.length - 1 - firstIndex) / (gap + 1));
+  const candidates = priority.slice(0, capacity);
+  const tracked = new Set(candidates);
+  const remaining = order.filter(item => !tracked.has(item));
   for (let index = 2; index + 2 < remaining.length; index += 7) {
     const nearby = index + (index % 2 === 0 ? 1 : 2);
     [remaining[index], remaining[nearby]] = [remaining[nearby], remaining[index]];
   }
-  const result = remaining.splice(0, 4);
-  const tracked = new Set();
 
-  for (const item of priority) {
-    if (result.length < 4) break;
-    result.push(item);
-    tracked.add(item);
-    result.push(...remaining.splice(0, gap));
-    if (!remaining.length) break;
+  const result = remaining.splice(0, firstIndex);
+  for (const item of candidates) {
+    result.push(item, ...remaining.splice(0, gap));
   }
-
-  result.push(...remaining, ...priority.filter(item => !tracked.has(item)));
+  result.push(...remaining);
   return { result, tracked };
 }
 
@@ -132,13 +137,14 @@ function initChart(table) {
     const bounds = viewport();
     const visible = getVisible(bounds, items);
     if (!visible.length || document.hidden) return;
+    const scrollDepth = items.indexOf(visible[0].item);
     const center = (bounds.top + bounds.bottom) / 2;
     const distance = rect => Math.abs((rect.top + rect.bottom) / 2 - center);
     const priority = visible.sort((a, b) => distance(a.rect) - distance(b.rect)).map(({ item }) => item);
     const shortest = Math.min(...items.map(item => item.row.getBoundingClientRect().height));
     const gap = Math.ceil((bounds.bottom - bounds.top) / Math.max(1, shortest)) + 1;
     if (sort.value === 'default') {
-      const order = redistribute(items, priority, gap);
+      const order = redistribute(items, priority, gap, scrollDepth);
       tracked = order.tracked;
       const visibleItems = new Set(items);
       const reordered = order.result.values();
