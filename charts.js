@@ -153,13 +153,15 @@ function initChart(table) {
     }
 
     const rankedCounts = original.map(item => item.count).sort((a, b) => b - a);
-    let previousCount = Infinity;
-    defaultOrder.forEach((item, index) => {
-      const ceiling = Math.min(rankedCounts[index], previousCount);
-      item.count = tracked.has(item) ? ceiling - (ceiling % 9) : ceiling;
+    let nextCount = 0;
+    for (let index = defaultOrder.length - 1; index >= 0; index--) {
+      const item = defaultOrder[index];
+      const step = tracked.has(item) ? 900 : 100;
+      const minimum = Math.max(nextCount, rankedCounts[index]);
+      item.count = Math.ceil(minimum / step) * step;
       item.value.textContent = numberFormat.format(item.count);
-      previousCount = item.count;
-    });
+      nextCount = item.count;
+    }
 
     revealed = true;
     if (sort.value === 'default') show(items);
