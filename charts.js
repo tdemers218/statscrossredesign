@@ -1,15 +1,208 @@
-const menu = document.querySelector('#chart-filter');
-const rows = document.querySelectorAll('tbody tr');
-const titleCount = document.querySelector('#title-count');
+const pauseToReveal = 3500;
+const pauseToRemember = 1200;
+const scrollTolerance = 8;
+const notice = document.querySelector('#cookie-notice');
 
-if (menu) {
-  menu.value = 'all';
-  menu.addEventListener('change', () => {
-    let visible = 0;
-    for (const row of rows) {
-      row.hidden = menu.value !== 'all' && row.dataset.kind !== menu.value;
-      visible += Number(!row.hidden);
+function readPreference() {
+  try {
+    return localStorage.getItem('statscross-notice') === 'dismissed';
+  } catch {
+    return false;
+  }
+}
+
+if (notice && !readPreference()) {
+  notice.hidden = false;
+  document.querySelector('#cookie-dismiss').addEventListener('click', () => {
+    try {
+      localStorage.setItem('statscross-notice', 'dismissed');
+    } catch {
+      // Dismiss for this page when storage is unavailable.
     }
-    titleCount.textContent = visible + ' titles';
+    notice.hidden = true;
   });
 }
+
+for (const image of document.querySelectorAll('img.cover')) {
+  const placeholder = image.closest('.artwork-link') || document.createElement('span');
+  if (!placeholder.contains(image)) {
+    image.before(placeholder);
+    placeholder.append(image);
+  }
+  placeholder.classList.add('cover-placeholder');
+  const loaded = () => image.classList.remove('is-pending', 'is-missing');
+  const failed = () => {
+    image.classList.remove('is-pending');
+    image.classList.add('is-missing');
+  };
+  if (image.complete) {
+    if (image.naturalWidth) loaded();
+    else failed();
+  } else {
+    image.classList.add('is-pending');
+    image.addEventListener('load', loaded, { once: true });
+    image.addEventListener('error', failed, { once: true });
+  }
+}
+
+function redistribute(order, priority, gap) {
+  const chosen = new Set(priority);
+  const remaining = order.filter(item => !chosen.has(item));
+  const result = remaining.splice(0, 4);
+  const tracked = new Set();
+
+  for (const item of priority) {
+    if (result.length < 4) break;
+    result.push(item);
+    tracked.add(item);
+    result.push(...remaining.splice(0, gap));
+    if (!remaining.length) break;
+  }
+
+  result.push(...remaining, ...priority.filter(item => !tracked.has(item)));
+  return { result, tracked };
+}
+
+function initChart(table) {
+  const body = table.tBodies[0];
+  const bar = document.querySelector('.chart-bar');
+  const filter = document.querySelector('#chart-filter');
+  const sort = document.querySelector('#chart-sort');
+  const count = document.querySelector('#title-count');
+  const status = document.querySelector('#chart-status');
+  const category = document.querySelector('main h1').textContent;
+  const collator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true });
+  const original = Array.from(body.rows, row => {
+    const cell = row.querySelector('.title-cell > div');
+    const title = cell.firstChild.textContent.trim();
+    const detail = cell.querySelector('small').textContent;
+    const countCell = row.querySelector('.count');
+    const label = countCell.textContent.trim();
+    const value = document.createElement('span');
+    const placeholder = document.createElement('span');
+    value.className = 'count-value';
+    value.textContent = label;
+    placeholder.className = 'count-placeholder';
+    placeholder.setAttribute('aria-hidden', 'true');
+    countCell.replaceChildren(value, placeholder);
+    return { row, title, detail, count: Number(label.replace(/[^0-9]/g, '')) };
+  });
+
+  let items = original;
+  let tracked = new Set();
+  let revealed = false;
+  let remembered = false;
+  let timer;
+  let scrollOrigin = window.scrollY;
+
+  function show(order) {
+    const fragment = document.createDocumentFragment();
+    for (const item of order) fragment.append(item.row);
+    body.append(fragment);
+  }
+
+  function viewport() {
+    const visual = window.visualViewport;
+    const offset = visual?.offsetTop ?? 0;
+    const top = Math.max(offset, bar.getBoundingClientRect().bottom);
+    const bottom = Math.min(
+      offset + (visual?.height ?? window.innerHeight),
+      notice && !notice.hidden ? notice.getBoundingClientRect().top : Infinity
+    );
+    return { top, bottom };
+  }
+
+  function getVisible({ top, bottom }, candidates) {
+    if (top >= bottom) return [];
+    return Array.from(candidates, item => ({ item, rect: item.row.getBoundingClientRect() }))
+      .filter(({ rect }) => rect.bottom > top && rect.top < bottom && rect.height > 0);
+  }
+
+  function reveal() {
+    const bounds = viewport();
+    const visible = getVisible(bounds, items);
+    if (!visible.length || document.hidden) return;
+    const center = (bounds.top + bounds.bottom) / 2;
+    const distance = rect => Math.abs((rect.top + rect.bottom) / 2 - center);
+    const priority = visible.sort((a, b) => distance(a.rect) - distance(b.rect)).map(({ item }) => item);
+    const shortest = Math.min(...items.map(item => item.row.getBoundingClientRect().height));
+    const gap = Math.ceil((bounds.bottom - bounds.top) / Math.max(1, shortest)) + 1;
+    if (sort.value === 'default') {
+      const order = redistribute(items, priority, gap);
+      tracked = order.tracked;
+      show(order.result);
+    }
+    revealed = true;
+    scrollOrigin = window.scrollY;
+    table.classList.remove('counts-pending');
+    document.documentElement.classList.remove('chart-enhanced');
+    status.textContent = 'Sample counts';
+  }
+
+  function rememberChoice() {
+    if (document.hidden || remembered) return;
+    const visible = getVisible(viewport(), tracked);
+    if (visible.length !== 1) return;
+    const { item, rect } = visible[0];
+    const { top, bottom } = viewport();
+    if (rect.top < top || rect.bottom > bottom) return;
+    try {
+      sessionStorage.setItem('statscross-choice', JSON.stringify({
+        category, title: item.title, detail: item.detail
+      }));
+    } catch {
+      // The chart remains usable when browser storage is unavailable.
+    }
+    remembered = true;
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    if (document.hidden) return;
+    if (revealed && (remembered || !tracked.size)) return;
+    timer = setTimeout(revealed ? rememberChoice : reveal, revealed ? pauseToRemember : pauseToReveal);
+  }
+
+  function applyControls() {
+    clearTimeout(timer);
+    tracked.clear();
+    const kind = filter?.value ?? 'all';
+    items = original.filter(item => {
+      item.row.hidden = kind !== 'all' && item.row.dataset.kind !== kind;
+      return !item.row.hidden;
+    });
+    const mode = sort.value;
+    if (mode.startsWith('title')) {
+      const direction = mode === 'title-asc' ? 1 : -1;
+      items.sort((a, b) => direction * collator.compare(a.title, b.title));
+    } else if (mode.startsWith('count')) {
+      const direction = mode === 'count-asc' ? 1 : -1;
+      items.sort((a, b) => direction * (a.count - b.count));
+    }
+    show(items);
+    count.textContent = items.length + ' titles';
+    if (!revealed) schedule();
+  }
+
+  filter?.addEventListener('change', applyControls);
+  sort.addEventListener('change', applyControls);
+  window.addEventListener('scroll', () => {
+    if (Math.abs(window.scrollY - scrollOrigin) < scrollTolerance) return;
+    scrollOrigin = window.scrollY;
+    schedule();
+  }, { passive: true });
+  document.addEventListener('visibilitychange', () => {
+    if (!revealed) schedule();
+    else clearTimeout(timer);
+  });
+  document.querySelector('#cookie-dismiss')?.addEventListener('click', () => {
+    if (!revealed) schedule();
+  });
+
+  table.classList.add('counts-pending');
+  status.textContent = 'Loading live data…';
+  applyControls();
+}
+
+const chart = document.querySelector('#category-chart');
+if (chart) initChart(chart);

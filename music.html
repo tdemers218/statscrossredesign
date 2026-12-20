@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Music | StatsCross</title>
   <link rel="stylesheet" href="styles.css">
+  <script>document.documentElement.classList.add("chart-enhanced");</script>
+  <script src="charts.js" defer></script>
 </head>
 <body>
 <header>
@@ -20,8 +22,8 @@
   <ul class="platforms" aria-label="Platforms shown"><li><img src="assets/spotify.png" alt="" width="22" height="22">Spotify</li><li><img src="assets/apple-music.png" alt="" width="22" height="22">Apple Music</li><li><img src="assets/deezer.png" alt="" width="22" height="22">Deezer</li></ul>
 </div>
 <section class="panel detail music" aria-label="Music tracker">
-  <div class="chart-bar"><p class="sample"><span id="title-count" aria-live="polite">300 titles</span> · Sample counts</p></div>
-  <table aria-label="Music sample chart">
+  <div class="chart-bar"><p class="sample"><span id="title-count" aria-live="polite">300 titles</span> · <span id="chart-status" role="status">Sample counts</span></p><div class="chart-controls"><label>Sort <select id="chart-sort"><option value="default">Default</option><option value="title-asc">Title A–Z</option><option value="title-desc">Title Z–A</option><option value="count-desc">Count high to low</option><option value="count-asc">Count low to high</option></select></label></div></div>
+  <table id="category-chart" aria-label="Music sample chart">
   <thead><tr><th scope="col">Title</th><th scope="col">Listeners</th></tr></thead>
   <tbody>
     <tr data-kind="">
@@ -337,5 +339,9 @@
 </table>
 </section>
 </main>
+<aside class="cookie-banner" id="cookie-notice" aria-label="Cookie notice" hidden>
+  <div><strong>Cookie preferences</strong><p>This demo saves your notice preference in this browser.</p></div>
+  <button type="button" id="cookie-dismiss">Got it</button>
+</aside>
 </body>
 </html>
