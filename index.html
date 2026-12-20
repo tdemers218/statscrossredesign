@@ -1,173 +1,94 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>StatsCross — Preview</title>
-<style>
-:root {
-  color-scheme: light;
-  --ink: #18243a;
-  --muted: #4b5d74;
-  --paper: #f4f6fb;
-  --line: #d8e0ef;
-  --blue: #234ac4;
-  --night: #14255b;
-}
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.5 "Avenir Next", system-ui, sans-serif; }
-.shell { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
-header { background: white; border-bottom: 1px solid var(--line); }
-header .shell { display: flex; align-items: center; justify-content: space-between; min-height: 68px; gap: 16px; }
-.brand { color: var(--ink); text-decoration: none; font-size: 1.35rem; font-weight: 800; letter-spacing: -.055em; }
-.brand span { color: var(--blue); }
-.preview { color: var(--muted); font-size: .875rem; }
-main { padding-block: 40px; }
-.hero { background: var(--night); color: white; padding: clamp(24px, 5vw, 66px); border-radius: 24px; display: grid; grid-template-columns: 1.6fr 1fr; gap: 20px; align-items: center; overflow: hidden; }
-h1, h2, p { margin: 0; }
-h1 { font-size: clamp(2.5rem, 5.6vw, 5.25rem); font-weight: 800; line-height: .99; letter-spacing: -.065em; max-width: 11ch; }
-.hero p { color: #dce5ff; margin-top: 18px; max-width: 42ch; }
-.signal { display: flex; align-items: center; justify-content: center; gap: clamp(4px, 1vw, 11px); height: 170px; }
-.signal span { width: 5%; height: var(--level); border-radius: 20px; background: #7899ff; }
-.signal span:nth-child(3n) { background: #c4d4ff; }
-section { margin-top: 34px; }
-h2 { font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.15; letter-spacing: -.035em; }
-.categories { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
-.card { background: white; border: 1px solid var(--line); border-radius: 16px; color: inherit; display: grid; gap: 8px; align-content: start; text-align: left; padding: 18px; font: inherit; cursor: pointer; }
-.card:hover, .card[aria-pressed="true"] { border-color: var(--blue); background: #edf2ff; }
-.card-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 1.25rem; font-weight: 750; }
-.card-heading span { color: var(--blue); }
-.card small, .chart p, .artist { color: var(--muted); }
-.card small { font-size: .875rem; }
-.chart { padding: clamp(18px, 4vw, 36px); background: white; border: 1px solid var(--line); border-radius: 16px; }
-.chart p { margin-block: 6px 14px; }
-ol { list-style: none; padding: 0; margin: 0; counter-reset: rank; }
-li { counter-increment: rank; display: grid; grid-template-columns: 2ch minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); }
-li::before { content: counter(rank); color: var(--muted); }
-li strong, .artist { display: block; }
-.count { font-variant-numeric: tabular-nums; color: var(--blue); font-weight: 750; }
-:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
-@media (max-width: 700px) {
-  .shell { width: calc(100% - 32px); }
-  main { padding-block: 20px; }
-  .hero { grid-template-columns: 1fr; }
-  .signal { display: none; }
-  .categories { grid-template-columns: 1fr; gap: 8px; }
-  .card { padding: 12px 15px; gap: 3px; }
-}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Streaming charts | StatsCross</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <header>
-  <div class="shell">
-    <a class="brand" href="./" aria-label="StatsCross home">stats<span>cross</span></a>
-    <span class="preview">Concept preview</span>
+  <div class="wrap">
+    <a class="brand" href="index.html">Stats<span>Cross</span></a>
+    <nav aria-label="Charts"><a href="film-tv.html">Film &amp; TV</a><a href="music.html">Music</a><a href="books.html">Books</a></nav>
   </div>
 </header>
-<main class="shell">
-  <div class="hero">
-    <div>
-      <h1>What’s playing across platforms?</h1>
-      <p>Explore what people are watching, listening to, and reading across streaming services.</p>
-    </div>
-    <div class="signal" aria-hidden="true">
-      <span style="--level:24%"></span><span style="--level:42%"></span><span style="--level:68%"></span>
-      <span style="--level:38%"></span><span style="--level:85%"></span><span style="--level:100%"></span>
-      <span style="--level:65%"></span><span style="--level:53%"></span><span style="--level:84%"></span>
-      <span style="--level:66%"></span><span style="--level:39%"></span><span style="--level:21%"></span>
-    </div>
-  </div>
-  <section aria-labelledby="browse">
-    <h2 id="browse">Browse charts</h2>
-    <div class="categories">
-      <button class="card" type="button" data-category="film" aria-pressed="true" aria-controls="chart">
-        <strong class="card-heading">Film &amp; TV <span aria-hidden="true">›</span></strong>
-        <small>Netflix, Prime Video, HBO Max, Disney+ and Paramount+</small>
-      </button>
-      <button class="card" type="button" data-category="music" aria-pressed="false" aria-controls="chart">
-        <strong class="card-heading">Music <span aria-hidden="true">›</span></strong>
-        <small>Spotify, Apple Music and Deezer</small>
-      </button>
-      <button class="card" type="button" data-category="books" aria-pressed="false" aria-controls="chart">
-        <strong class="card-heading">Books <span aria-hidden="true">›</span></strong>
-        <small>Kindle, Audible, Apple Books and Libby</small>
-      </button>
-    </div>
-  </section>
-  <section class="chart" id="chart" aria-labelledby="chart-title">
-    <h2 id="chart-title" tabindex="-1">Film &amp; TV chart</h2>
-    <p id="chart-caption">Sample data</p>
-    <ol id="entries"></ol>
-  </section>
+<main class="wrap">
+<div class="intro">
+  <h1>Streaming charts</h1>
+  <p>Film, music, and books across streaming platforms. Sample counts.</p>
+</div>
+<div class="categories">
+<section class="panel film-tv">
+  <a class="category-heading" href="film-tv.html">
+    <h2>Film &amp; TV <span aria-hidden="true">›</span></h2>
+    <ul class="platforms" aria-label="Platforms shown"><li><img src="assets/netflix.png" alt="" width="22" height="22">Netflix</li><li><img src="assets/prime.png" alt="" width="22" height="22">Prime Video</li><li><img src="assets/hbo.png" alt="" width="22" height="22">HBO Max</li><li><img src="assets/disney.jpg" alt="" width="22" height="22">Disney+</li><li><img src="assets/paramount.png" alt="" width="22" height="22">Paramount+</li></ul>
+  </a>
+  <table aria-label="Film &amp; TV sample chart">
+  <thead><tr><th scope="col">Title</th><th scope="col">Viewers</th></tr></thead>
+  <tbody>
+    <tr data-kind="tv">
+      <td><div class="title-cell"><img class="cover" src="assets/severance.jpg" alt="" width="46" height="62"><div>Severance<small>TV series</small></div></div></td>
+      <td class="count">84,200</td>
+    </tr>
+    <tr data-kind="movies">
+      <td><div class="title-cell"><img class="cover" src="assets/dune.jpg" alt="" width="46" height="62"><div>Dune: Part Two<small>Movie</small></div></div></td>
+      <td class="count">76,400</td>
+    </tr>
+    <tr data-kind="tv">
+      <td><div class="title-cell"><img class="cover" src="assets/bear.jpg" alt="" width="46" height="62"><div>The Bear<small>TV series</small></div></div></td>
+      <td class="count">61,200</td>
+    </tr>
+  </tbody>
+</table>
+</section>
+<section class="panel music">
+  <a class="category-heading" href="music.html">
+    <h2>Music <span aria-hidden="true">›</span></h2>
+    <ul class="platforms" aria-label="Platforms shown"><li><img src="assets/spotify.png" alt="" width="22" height="22">Spotify</li><li><img src="assets/apple-music.png" alt="" width="22" height="22">Apple Music</li><li><img src="assets/deezer.png" alt="" width="22" height="22">Deezer</li></ul>
+  </a>
+  <table aria-label="Music sample chart">
+  <thead><tr><th scope="col">Title</th><th scope="col">Listeners</th></tr></thead>
+  <tbody>
+    <tr data-kind="">
+      <td><div class="title-cell"><img class="cover" src="assets/espresso.jpg" alt="" width="46" height="62"><div>Espresso<small>Sabrina Carpenter</small></div></div></td>
+      <td class="count">92,400</td>
+    </tr>
+    <tr data-kind="">
+      <td><div class="title-cell"><img class="cover" src="assets/careless.jpg" alt="" width="46" height="62"><div>Careless Whisper<small>George Michael</small></div></div></td>
+      <td class="count">76,300</td>
+    </tr>
+    <tr data-kind="">
+      <td><div class="title-cell"><img class="cover" src="assets/soon.jpg" alt="" width="46" height="62"><div>How Soon Is Now?<small>The Smiths</small></div></div></td>
+      <td class="count">54,100</td>
+    </tr>
+  </tbody>
+</table>
+</section>
+<section class="panel books">
+  <a class="category-heading" href="books.html">
+    <h2>Books <span aria-hidden="true">›</span></h2>
+    <ul class="platforms" aria-label="Platforms shown"><li><img src="assets/kindle.png" alt="" width="22" height="22">Kindle</li><li><img src="assets/audible.png" alt="" width="22" height="22">Audible</li><li><img src="assets/apple-books.png" alt="" width="22" height="22">Apple Books</li><li><img src="assets/libby.png" alt="" width="22" height="22">Libby</li></ul>
+  </a>
+  <table aria-label="Books sample chart">
+  <thead><tr><th scope="col">Title</th><th scope="col">Readers &amp; listeners</th></tr></thead>
+  <tbody>
+    <tr data-kind="">
+      <td><div class="title-cell"><img class="cover" src="assets/hail-mary.jpg" alt="" width="46" height="62"><div>Project Hail Mary<small>Andy Weir</small></div></div></td>
+      <td class="count">12,800</td>
+    </tr>
+    <tr data-kind="">
+      <td><div class="title-cell"><img class="cover" src="assets/hobbit.jpg" alt="" width="46" height="62"><div>The Hobbit<small>J.R.R. Tolkien</small></div></div></td>
+      <td class="count">9,400</td>
+    </tr>
+    <tr data-kind="">
+      <td><div class="title-cell"><img class="cover" src="assets/thursday.jpg" alt="" width="46" height="62"><div>The Thursday Murder Club<small>Richard Osman</small></div></div></td>
+      <td class="count">7,500</td>
+    </tr>
+  </tbody>
+</table>
+</section>
+</div>
 </main>
-<script>
-const charts = {
-  film: {
-    title: 'Film & TV',
-    metric: 'views',
-    entries: [
-      ['Severance', 'Series', 84200],
-      ['Dune: Part Two', 'Film', 76400],
-      ['The Bear', 'Series', 61200]
-    ]
-  },
-  music: {
-    title: 'Music',
-    metric: 'plays',
-    entries: [
-      ['Espresso', 'Sabrina Carpenter', 92400],
-      ['Careless Whisper', 'George Michael', 76300],
-      ['How Soon Is Now?', 'The Smiths', 54100]
-    ]
-  },
-  books: {
-    title: 'Books',
-    metric: 'reads and listens',
-    entries: [
-      ['Project Hail Mary', 'Andy Weir', 12800],
-      ['The Hobbit', 'J.R.R. Tolkien', 9400],
-      ['The Thursday Murder Club', 'Richard Osman', 7500]
-    ]
-  }
-};
-const number = new Intl.NumberFormat('en');
-const buttons = document.querySelectorAll('[data-category]');
-const title = document.querySelector('#chart-title');
-const caption = document.querySelector('#chart-caption');
-const entries = document.querySelector('#entries');
-
-function showChart(category) {
-  const chart = charts[category];
-  for (const button of buttons) {
-    button.setAttribute('aria-pressed', String(button.dataset.category === category));
-  }
-  title.textContent = chart.title + ' chart';
-  caption.textContent = 'Sample ' + chart.metric;
-  entries.replaceChildren(...chart.entries.map(([name, detail, total]) => {
-    const row = document.createElement('li');
-    const description = document.createElement('div');
-    const label = document.createElement('strong');
-    const secondary = document.createElement('span');
-    const count = document.createElement('span');
-
-    label.textContent = name;
-    secondary.className = 'artist';
-    secondary.textContent = detail;
-    count.className = 'count';
-    count.textContent = number.format(total);
-    description.append(label, secondary);
-    row.append(description, count);
-    return row;
-  }));
-}
-
-for (const button of buttons) {
-  button.addEventListener('click', () => {
-    showChart(button.dataset.category);
-    title.focus();
-  });
-}
-showChart('film');
-</script>
 </body>
 </html>

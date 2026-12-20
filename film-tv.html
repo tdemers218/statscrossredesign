@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Film &amp; TV | StatsCross</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="charts.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="index.html">Stats<span>Cross</span></a>
+    <nav aria-label="Charts"><a href="film-tv.html" aria-current="page">Film &amp; TV</a><a href="music.html">Music</a><a href="books.html">Books</a></nav>
+  </div>
+</header>
+<main class="wrap">
+<div class="intro category-intro">
+  <a class="back" href="index.html">All charts</a>
+  <h1>Film &amp; TV</h1>
+  <ul class="platforms" aria-label="Platforms shown"><li><img src="assets/netflix.png" alt="" width="22" height="22">Netflix</li><li><img src="assets/prime.png" alt="" width="22" height="22">Prime Video</li><li><img src="assets/hbo.png" alt="" width="22" height="22">HBO Max</li><li><img src="assets/disney.jpg" alt="" width="22" height="22">Disney+</li><li><img src="assets/paramount.png" alt="" width="22" height="22">Paramount+</li></ul>
+</div>
+<section class="panel detail film-tv" aria-label="Film &amp; TV tracker">
+  <div class="chart-bar"><p class="sample">Sample counts</p><label>Type <select id="chart-filter"><option value="all">All titles</option><option value="movies">Movies</option><option value="tv">TV</option></select></label></div>
+  <table aria-label="Film &amp; TV sample chart">
+  <thead><tr><th scope="col">Title</th><th scope="col">Viewers</th></tr></thead>
+  <tbody>
+    <tr data-kind="tv">
+      <td><div class="title-cell"><img class="cover" src="assets/severance.jpg" alt="" width="46" height="62"><div>Severance<small>TV series</small></div></div></td>
+      <td class="count">84,200</td>
+    </tr>
+    <tr data-kind="movies">
+      <td><div class="title-cell"><img class="cover" src="assets/dune.jpg" alt="" width="46" height="62"><div>Dune: Part Two<small>Movie</small></div></div></td>
+      <td class="count">76,400</td>
+    </tr>
+    <tr data-kind="tv">
+      <td><div class="title-cell"><img class="cover" src="assets/bear.jpg" alt="" width="46" height="62"><div>The Bear<small>TV series</small></div></div></td>
+      <td class="count">61,200</td>
+    </tr>
+  </tbody>
+</table>
+</section>
+</main>
+</body>
+</html>
