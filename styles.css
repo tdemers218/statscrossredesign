@@ -226,16 +226,16 @@ th:last-child, td:last-child { text-align: right; white-space: nowrap; }
 .chart-toast {
   position: fixed;
   z-index: 3;
-  inset-block-start: 12px;
+  inset-block-start: max(16px, env(safe-area-inset-top));
   inset-inline: 12px;
   width: fit-content;
   margin-inline: auto;
-  padding: 9px 15px;
-  border: 1px solid var(--edge);
+  padding: 11px 18px;
+  border: 1px solid var(--accent);
   border-radius: 8px;
-  background: var(--surface);
+  background: var(--accent);
   box-shadow: 0 4px 16px #20282d1a;
-  color: var(--ink);
+  color: white;
   font-size: .875rem;
   font-weight: 650;
   pointer-events: none;

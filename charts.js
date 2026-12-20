@@ -108,6 +108,7 @@ function initChart(table) {
   let remembered = false;
   let timer;
   let returnFrame;
+  let onReturnComplete;
   const loadingStartedAt = performance.now();
   let scrollOrigin = window.scrollY;
 
@@ -139,16 +140,21 @@ function initChart(table) {
     cancelAnimationFrame(returnFrame);
     returnFrame = undefined;
     scrollOrigin = window.scrollY;
+    const complete = onReturnComplete;
+    onReturnComplete = undefined;
+    complete?.();
   }
 
-  function returnToTop() {
+  function returnToTop(complete) {
     const start = window.scrollY;
     if (!start || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       window.scrollTo(0, 0);
       scrollOrigin = window.scrollY;
+      complete();
       return;
     }
 
+    onReturnComplete = complete;
     const startedAt = performance.now();
     const duration = Math.min(850, 360 + Math.sqrt(start) * 4);
     function frame(now) {
@@ -156,7 +162,8 @@ function initChart(table) {
       const easing = progress * progress * (3 - 2 * progress);
       window.scrollTo(0, start * (1 - easing));
       scrollOrigin = window.scrollY;
-      returnFrame = progress < 1 ? requestAnimationFrame(frame) : undefined;
+      if (progress < 1) returnFrame = requestAnimationFrame(frame);
+      else stopReturn();
     }
     returnFrame = requestAnimationFrame(frame);
   }
@@ -198,15 +205,15 @@ function initChart(table) {
     document.documentElement.classList.remove('chart-enhanced');
     status.textContent = 'Sample counts';
 
-    returnToTop();
-
     const elapsed = ((performance.now() - loadingStartedAt) / 1000).toFixed(1);
-    const toast = document.createElement('div');
-    toast.className = 'chart-toast';
-    toast.setAttribute('role', 'status');
-    toast.textContent = 'Data loaded in ' + elapsed + ' s';
-    document.body.append(toast);
-    setTimeout(() => toast.remove(), 3000);
+    returnToTop(() => {
+      const toast = document.createElement('div');
+      toast.className = 'chart-toast';
+      toast.setAttribute('role', 'status');
+      toast.textContent = 'Results loaded in ' + elapsed + ' s';
+      document.body.append(toast);
+      setTimeout(() => toast.remove(), 5000);
+    });
   }
 
   function rememberChoice() {
