@@ -142,8 +142,20 @@ th:last-child, td:last-child { text-align: right; white-space: nowrap; }
   transform: translateY(-50%);
   width: 44px;
   height: 9px;
-  background: #e0e4e5;
+  background: linear-gradient(100deg, #dfe4e5 25%, #f1f3f3 50%, #dfe4e5 75%);
+  background-size: 220% 100%;
   border-radius: 999px;
+  animation: count-shimmer 1.4s linear infinite;
+}
+@keyframes count-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .counts-pending .count-placeholder {
+    background: #dfe4e5;
+    animation: none;
+  }
 }
 .cookie-banner {
   position: fixed;
