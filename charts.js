@@ -102,6 +102,7 @@ function initChart(table) {
   let revealed = false;
   let remembered = false;
   let timer;
+  const loadingStartedAt = performance.now();
   let scrollOrigin = window.scrollY;
 
   function show(order) {
@@ -154,10 +155,20 @@ function initChart(table) {
     revealed = true;
     if (sort.value === 'default') show(items);
     else applyControls();
-    scrollOrigin = window.scrollY;
     table.classList.remove('counts-pending');
     document.documentElement.classList.remove('chart-enhanced');
     status.textContent = 'Sample counts';
+
+    window.scrollTo(0, 0);
+    scrollOrigin = window.scrollY;
+
+    const elapsed = ((performance.now() - loadingStartedAt) / 1000).toFixed(1);
+    const toast = document.createElement('div');
+    toast.className = 'chart-toast';
+    toast.setAttribute('role', 'status');
+    toast.textContent = 'Data loaded in ' + elapsed + ' s';
+    document.body.append(toast);
+    setTimeout(() => toast.remove(), 3000);
   }
 
   function rememberChoice() {
