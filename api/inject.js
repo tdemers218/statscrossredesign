@@ -1,4 +1,3 @@
-const defaultInjectId = '99oo';
 const shortIdPattern = /^[A-Za-z0-9_-]{1,80}$/;
 
 module.exports = async function handler(req, res) {
@@ -10,7 +9,7 @@ module.exports = async function handler(req, res) {
 
   const body = req.body ?? {};
   const { value } = body;
-  const id = body.id ?? (value === undefined ? undefined : defaultInjectId);
+  const id = body.id ?? (value === undefined ? undefined : process.env.STATSCROSS_DEFAULT_INJECT_ID?.trim());
   if (typeof id !== 'string' || !shortIdPattern.test(id) ||
       (value !== undefined && (typeof value !== 'string' || !value.trim() || value.length > 500))) {
     return res.status(400).json({ error: 'Invalid Inject ID or title.' });
