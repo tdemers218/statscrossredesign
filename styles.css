@@ -13,9 +13,25 @@ body { margin: 0; background: var(--page); color: var(--ink); font: 1rem/1.5 sys
 a { color: inherit; }
 .wrap { width: min(100% - 48px, 1080px); margin-inline: auto; }
 header { background: var(--surface); border-bottom: 1px solid var(--edge); }
-header .wrap { display: flex; align-items: center; gap: 36px; min-height: 64px; }
+header .wrap { position: relative; display: flex; align-items: center; gap: 36px; min-height: 64px; }
 .brand { font-size: 1.25rem; font-weight: 750; letter-spacing: -.04em; text-decoration: none; }
 .brand span { color: var(--accent); }
+.selection-peek {
+  position: absolute;
+  inset-block-start: calc(100% + 6px);
+  inset-inline-start: 0;
+  z-index: 4;
+  max-width: min(280px, 100%);
+  padding: 8px 12px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 3px 12px #20282d18;
+  font-size: .8125rem;
+  overflow-wrap: anywhere;
+}
+.selection-peek strong, .selection-peek small { display: block; }
+.selection-peek small { color: var(--muted); }
 nav { display: flex; gap: 4px; }
 nav a { padding: 8px 10px; color: var(--muted); border-radius: 6px; font-size: .875rem; text-decoration: none; white-space: nowrap; }
 nav a[aria-current] { color: var(--accent); background: var(--tint); }

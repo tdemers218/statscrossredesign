@@ -68,6 +68,49 @@ document.addEventListener('auxclick', event => {
   if (event.button === 1) saveTappedTitle(event);
 });
 
+const brand = document.querySelector('.brand');
+if (brand) {
+  let peek;
+  let peekTimer;
+
+  function hidePeek() {
+    clearTimeout(peekTimer);
+    peek?.remove();
+    peek = undefined;
+  }
+
+  brand.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !currentChoice?.title) return;
+    event.preventDefault();
+    if (peek) {
+      hidePeek();
+      return;
+    }
+
+    peek = document.createElement('div');
+    peek.className = 'selection-peek';
+    peek.setAttribute('role', 'status');
+    const title = document.createElement('strong');
+    title.textContent = currentChoice.title;
+    peek.append(title);
+    if (currentChoice.detail) {
+      const detail = document.createElement('small');
+      detail.textContent = currentChoice.detail;
+      peek.append(detail);
+    }
+
+    brand.after(peek);
+    peekTimer = setTimeout(hidePeek, 4000);
+  });
+
+  document.addEventListener('pointerdown', event => {
+    if (peek && !brand.contains(event.target) && !peek.contains(event.target)) hidePeek();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') hidePeek();
+  });
+}
+
 async function connectFromPath() {
   const path = location.pathname.match(/^\/i\/([^/]+)\/?$/i);
   if (!path) return;
