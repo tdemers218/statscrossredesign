@@ -40,43 +40,13 @@ h2 { font-size: 1.25rem; letter-spacing: -.025em; }
 }
 .overview h1 { max-width: 13ch; font-size: clamp(2rem, 5vw, 3.5rem); }
 .overview p { max-width: 38ch; margin-top: 12px; color: var(--muted); }
-.browse-link {
-  display: inline-block;
-  margin-top: 18px;
-  padding: 8px 14px;
-  border-radius: 8px;
-  background: var(--accent);
-  color: white;
-  font-size: .875rem;
-  font-weight: 650;
-  text-decoration: none;
-}
-.browse-link:hover { background: #104d43; }
-.snapshot { border-radius: 12px; background: var(--tint); padding: 12px; }
-.snapshot-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
-  padding: 2px 4px 9px;
-}
-.snapshot-heading h2 { font-size: 1rem; }
-.snapshot-list { margin: 0; padding: 0; list-style: none; background: var(--surface); border-radius: 8px; }
-.snapshot-list li + li { border-top: 1px solid var(--edge); }
-.snapshot-list a {
-  display: grid;
-  grid-template-columns: 34px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
-  padding: 7px 9px;
-  font-size: .875rem;
-  text-decoration: none;
-}
-.snapshot-list a:hover { background: var(--page); }
-.snapshot-list img { object-fit: cover; border-radius: 4px; }
-.snapshot-list small { display: block; color: var(--muted); font-size: .75rem; }
-.snapshot-count { text-align: right; font-variant-numeric: tabular-nums; }
-.snapshot-count strong { color: var(--accent); }
+.overview-categories { display: grid; gap: 0; padding: 5px 14px; background: var(--tint); border-radius: 12px; }
+.overview-categories a { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 6px; }
+.overview-categories a + a { border-top: 1px solid var(--edge); }
+.overview-categories a:hover { background: var(--surface); }
+.overview-categories strong { display: block; color: var(--ink); }
+.overview-categories small { display: block; white-space: normal; font-size: .8125rem; }
+.overview-categories a > span:last-child { color: var(--accent); font-size: 1.25rem; }
 @media (max-width: 700px) {
   .overview-layout { grid-template-columns: 1fr; }
 }
@@ -135,3 +105,7 @@ th:last-child, td:last-child { text-align: right; white-space: nowrap; }
   nav a { padding-inline: 6px; }
   th, td { padding-inline: 10px; }
 }
+
+.detail tbody tr:nth-child(even) { background: var(--page); }
+.detail .artwork-link { display: block; flex: none; border-radius: 4px; }
+.detail .artwork-link img { display: block; }
