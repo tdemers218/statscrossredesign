@@ -100,7 +100,7 @@ if (notice && !readPreference()) {
   }
 }
 
-for (const image of document.querySelectorAll('img.cover')) {
+function initArtwork(image) {
   const placeholder = image.closest('.artwork-link') || document.createElement('span');
   if (!placeholder.contains(image)) {
     image.before(placeholder);
@@ -121,6 +121,8 @@ for (const image of document.querySelectorAll('img.cover')) {
     image.addEventListener('error', failed, { once: true });
   }
 }
+
+document.querySelectorAll('img.cover').forEach(initArtwork);
 
 function redistribute(order, priority, gap, scrollDepth) {
   if (order.length <= earliestCandidateIndex || !priority.length) {
@@ -329,5 +331,101 @@ function initChart(table) {
   applyControls();
 }
 
-const chart = document.querySelector('#category-chart');
-if (chart) initChart(chart);
+function filmKey(kind, title) {
+  return kind + ':' + title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '');
+}
+
+function recentFilmRow(item, preview) {
+  if (!/^https:\/\//i.test(item.href ?? '') || !/^https:\/\//i.test(item.image ?? '')) return null;
+
+  const row = document.createElement('tr');
+  row.dataset.kind = item.kind;
+  row.dataset.recentOnly = '';
+  const titleCell = row.insertCell();
+  const link = document.createElement(preview ? 'div' : 'a');
+  link.className = preview ? 'title-cell' : 'title-cell title-link';
+  if (!preview) {
+    link.href = item.href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+  }
+  const artwork = document.createElement('span');
+  artwork.className = 'artwork-link';
+  const image = document.createElement('img');
+  image.className = 'cover';
+  image.alt = '';
+  image.width = 46;
+  image.height = 62;
+  image.src = item.image;
+  artwork.append(image);
+  initArtwork(image);
+
+  const label = document.createElement('div');
+  label.className = 'title-text';
+  const title = document.createElement('span');
+  title.className = 'title-name';
+  title.textContent = item.title;
+  const detail = document.createElement('small');
+  detail.textContent = item.kind === 'tv' ? 'TV series' : 'Movie';
+  label.append(title, detail);
+  link.append(artwork, label);
+  titleCell.append(link);
+  row.insertCell().className = 'count';
+  return row;
+}
+
+function rankRecentFilms(table, titles, preview) {
+  const body = table.tBodies[0];
+  const existing = Array.from(body.rows);
+  const catalog = new Map(existing.slice().reverse().map(row => [
+    filmKey(row.dataset.kind, row.querySelector('.title-name').textContent), row
+  ]));
+  const ranked = new Set();
+  for (const item of titles) {
+    if (typeof item.title !== 'string' || !['tv', 'movies'].includes(item.kind)) continue;
+    const key = filmKey(item.kind, item.title);
+    const row = catalog.get(key) ?? recentFilmRow(item, preview);
+    if (!row) continue;
+    catalog.set(key, row);
+    ranked.add(row);
+  }
+  if (!ranked.size) return;
+
+  const baseline = existing.filter(row => !ranked.has(row) && !row.hasAttribute('data-recent-only'));
+  const order = [...ranked, ...baseline];
+  if (preview) order.length = Math.min(order.length, 3);
+  const counts = existing.map(row => Number(row.querySelector('.count').textContent.replace(/[^0-9]/g, '')))
+    .sort((a, b) => b - a);
+  const format = new Intl.NumberFormat('en');
+  let previous = Infinity;
+  order.forEach((row, index) => {
+    const value = Math.min(previous, counts[index] ?? Math.max(1, previous - 1));
+    previous = value % 100 === 0 ? value - 1 : value;
+    row.querySelector('.count').textContent = format.format(previous);
+  });
+  body.replaceChildren(...order);
+}
+
+async function startCharts() {
+  const chart = document.querySelector('#category-chart');
+  const film = document.querySelector('table[data-category="Film & TV"]');
+  if (film && location.protocol !== 'file:') {
+    const initialScroll = window.scrollY;
+    const controls = Array.from(document.querySelectorAll('.chart-controls select'), control => [control, control.value]);
+    try {
+      const response = await fetch('/api/recent-film-tv', { signal: AbortSignal.timeout(2500) });
+      if (response.ok) {
+        const { titles } = await response.json();
+        if (Array.isArray(titles) && Math.abs(window.scrollY - initialScroll) < scrollTolerance &&
+            controls.every(([control, value]) => control.value === value)) {
+          rankRecentFilms(film, titles, !chart);
+        }
+      }
+    } catch {
+      // Start with the published snapshot when the source or connection is unavailable.
+    }
+  }
+  if (chart) initChart(chart);
+}
+
+startCharts();
