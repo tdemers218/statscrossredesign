@@ -153,7 +153,6 @@ function redistribute(order, priority, gap, scrollDepth) {
 function initChart(table, entryScroll) {
   const body = table.tBodies[0];
   const bar = document.querySelector('.chart-bar');
-  const filter = document.querySelector('#chart-filter');
   const sort = document.querySelector('#chart-sort');
   const status = document.querySelector('#chart-status');
   const category = document.querySelector('main h1').textContent;
@@ -278,11 +277,7 @@ function initChart(table, entryScroll) {
   function applyControls() {
     clearTimeout(timer);
     tracked.clear();
-    const kind = filter?.value ?? 'all';
-    items = defaultOrder.filter(item => {
-      item.row.hidden = kind !== 'all' && item.row.dataset.kind !== kind;
-      return !item.row.hidden;
-    });
+    items = defaultOrder.slice();
     const mode = sort.value;
     if (mode.startsWith('title')) {
       const direction = mode === 'title-asc' ? 1 : -1;
@@ -305,7 +300,6 @@ function initChart(table, entryScroll) {
   table.addEventListener('auxclick', event => {
     if (event.button === 1) prioritizeTap(event);
   });
-  filter?.addEventListener('change', applyControls);
   sort.addEventListener('change', applyControls);
   window.addEventListener('statscross-return-end', () => {
     scrollOrigin = window.scrollY;
