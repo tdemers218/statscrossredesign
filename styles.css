@@ -217,3 +217,8 @@ th:last-child, td:last-child { text-align: right; white-space: nowrap; }
   text-decoration: none;
 }
 .back-to-top:hover { background: var(--tint); }
+
+.title-link { text-decoration: none; }
+.title-link:hover .title-name { text-decoration: underline; text-underline-offset: 3px; }
+.title-link .artwork-link { display: block; flex: none; }
+.inject-status { margin: 12px 0; }

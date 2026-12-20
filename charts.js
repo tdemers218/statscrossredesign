@@ -81,8 +81,8 @@ function initChart(table) {
   const collator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true });
   const numberFormat = new Intl.NumberFormat('en');
   const original = Array.from(body.rows, row => {
-    const cell = row.querySelector('.title-cell > div');
-    const title = cell.firstChild.textContent.trim();
+    const cell = row.querySelector('.title-text');
+    const title = cell.querySelector('.title-name').textContent.trim();
     const detail = cell.querySelector('small').textContent;
     const countCell = row.querySelector('.count');
     const label = countCell.textContent.trim();
@@ -167,13 +167,7 @@ function initChart(table) {
     const { item, rect } = visible[0];
     const { top, bottom } = viewport();
     if (rect.top < top || rect.bottom > bottom) return;
-    try {
-      sessionStorage.setItem('statscross-choice', JSON.stringify({
-        category, title: item.title, detail: item.detail
-      }));
-    } catch {
-      // The chart remains usable when browser storage is unavailable.
-    }
+    saveStatsCrossChoice({ category, title: item.title, detail: item.detail, source: 'inferred' });
     remembered = true;
   }
 
@@ -205,6 +199,16 @@ function initChart(table) {
     if (!revealed) schedule();
   }
 
+  function prioritizeTap(event) {
+    if (!event.target.closest('.title-link')) return;
+    remembered = true;
+    clearTimeout(timer);
+    if (!revealed) schedule();
+  }
+  table.addEventListener('click', prioritizeTap);
+  table.addEventListener('auxclick', event => {
+    if (event.button === 1) prioritizeTap(event);
+  });
   filter?.addEventListener('change', applyControls);
   sort.addEventListener('change', applyControls);
   window.addEventListener('scroll', () => {

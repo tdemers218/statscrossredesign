@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    { "source": "/i/:id", "destination": "/index.html" }
+  ],
+  "headers": [
+    { "source": "/i/:id", "headers": [{ "key": "Referrer-Policy", "value": "no-referrer" }] }
+  ]
+}
