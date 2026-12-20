@@ -1,4 +1,4 @@
-const pauseToReveal = 3500;
+const pauseToReveal = 4500;
 const revealScrollThreshold = 140;
 const pauseToRemember = 1200;
 const scrollTolerance = 8;
