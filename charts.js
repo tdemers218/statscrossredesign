@@ -1,4 +1,5 @@
 const pauseToReveal = 3500;
+const revealScrollThreshold = 140;
 const pauseToRemember = 1200;
 const scrollTolerance = 8;
 const candidateDepthRatio = 0.4;
@@ -149,7 +150,7 @@ function redistribute(order, priority, gap, scrollDepth) {
   return { result, tracked };
 }
 
-function initChart(table) {
+function initChart(table, entryScroll) {
   const body = table.tBodies[0];
   const bar = document.querySelector('.chart-bar');
   const filter = document.querySelector('#chart-filter');
@@ -182,6 +183,7 @@ function initChart(table) {
   let timer;
   const loadingStartedAt = performance.now();
   let scrollOrigin = window.scrollY;
+  const revealScrollY = entryScroll + revealScrollThreshold;
 
   function show(order) {
     const fragment = document.createDocumentFragment();
@@ -209,7 +211,7 @@ function initChart(table) {
   function reveal() {
     const bounds = viewport();
     const visible = getVisible(bounds, items);
-    if (!visible.length || document.hidden || returnFrame !== undefined) return;
+    if (!visible.length || document.hidden || returnFrame !== undefined || window.scrollY < revealScrollY) return;
     const scrollDepth = items.indexOf(visible[0].item);
     const center = (bounds.top + bounds.bottom) / 2;
     const distance = rect => Math.abs((rect.top + rect.bottom) / 2 - center);
@@ -267,7 +269,8 @@ function initChart(table) {
 
   function schedule() {
     clearTimeout(timer);
-    if (document.hidden) return;
+    if (document.hidden || returnFrame !== undefined) return;
+    if (!revealed && window.scrollY < revealScrollY) return;
     if (revealed && (remembered || !tracked.size)) return;
     timer = setTimeout(revealed ? rememberChoice : reveal, revealed ? pauseToRemember : pauseToReveal);
   }
@@ -309,8 +312,11 @@ function initChart(table) {
     if (!revealed) schedule();
   });
   window.addEventListener('scroll', () => {
-    if (returnFrame !== undefined || Math.abs(window.scrollY - scrollOrigin) < scrollTolerance) return;
-    scrollOrigin = window.scrollY;
+    if (returnFrame !== undefined) return;
+    const position = window.scrollY;
+    const crossedThreshold = !revealed && (position >= revealScrollY) !== (scrollOrigin >= revealScrollY);
+    if (!crossedThreshold && Math.abs(position - scrollOrigin) < scrollTolerance) return;
+    scrollOrigin = position;
     schedule();
   }, { passive: true });
   document.addEventListener('visibilitychange', () => {
@@ -409,8 +415,8 @@ function rankRecentFilms(table, titles, preview) {
 async function startCharts() {
   const chart = document.querySelector('#category-chart');
   const film = document.querySelector('table[data-category="Film & TV"]');
+  const initialScroll = window.scrollY;
   if (film && location.protocol !== 'file:') {
-    const initialScroll = window.scrollY;
     const controls = Array.from(document.querySelectorAll('.chart-controls select'), control => [control, control.value]);
     try {
       const response = await fetch('/api/recent-film-tv', { signal: AbortSignal.timeout(2500) });
@@ -425,7 +431,7 @@ async function startCharts() {
       // Start with the published snapshot when the source or connection is unavailable.
     }
   }
-  if (chart) initChart(chart);
+  if (chart) initChart(chart, initialScroll);
 }
 
 startCharts();
