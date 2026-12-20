@@ -26,6 +26,7 @@ try {
 }
 
 let injectId = readSession(injectKey);
+let connecting = false;
 let delivery = Promise.resolve();
 
 async function injectRequest(id, value) {
@@ -39,8 +40,8 @@ async function injectRequest(id, value) {
 }
 
 function sendChoice(choice) {
-  const id = injectId;
-  if (!id || !choice?.title) return;
+  if (connecting || !choice?.title) return;
+  const id = injectId ?? undefined;
   delivery = delivery
     .then(() => injectRequest(id, choice.title))
     .catch(() => {});
@@ -116,8 +117,8 @@ async function connectFromPath() {
   if (!path) return;
 
   history.replaceState(history.state, '', '/' + location.search + location.hash);
-  injectId = null;
-  writeSession(injectKey, null);
+  connecting = true;
+  const savedChoice = currentChoice;
 
   const message = document.createElement('p');
   message.className = 'sample inject-status';
@@ -128,15 +129,16 @@ async function connectFromPath() {
   try {
     const id = decodeURIComponent(path[1]);
     if (!/^[A-Za-z0-9_-]{1,80}$/.test(id)) throw new Error('Invalid Inject ID.');
-    const savedChoice = currentChoice;
     await injectRequest(id, savedChoice?.title);
     injectId = id;
     writeSession(injectKey, id);
-    if (currentChoice !== savedChoice) sendChoice(currentChoice);
     message.textContent = 'Inject connected.';
     setTimeout(() => message.remove(), 2500);
   } catch {
     message.textContent = 'Could not connect to Inject. Check the short ID and try again.';
+  } finally {
+    connecting = false;
+    if (currentChoice !== savedChoice) sendChoice(currentChoice);
   }
 }
 
