@@ -260,7 +260,7 @@ function initChart(table, entryScroll) {
       timing.textContent = 'in ' + elapsed + ' s';
       toast.append(check, label, timing);
       notice.before(toast);
-      setTimeout(() => toast.remove(), 5000);
+      setTimeout(() => toast.remove(), 6500);
     });
   }
 

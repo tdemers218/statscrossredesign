@@ -315,33 +315,43 @@ main { padding-block-end: max(76px, calc(env(safe-area-inset-bottom, 0px) + 64px
 
 .chart-toast {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 6px 10px;
-  max-width: 100%;
-  padding: 9px 12px;
+  gap: 10px;
+  width: min(100%, 330px);
+  padding: 11px 13px;
   border: 1px solid var(--edge);
+  border-inline-start: 4px solid var(--accent);
   border-radius: 12px;
   background: var(--surface);
-  box-shadow: 0 3px 12px #20282d18;
+  box-shadow: 0 5px 16px #20282d22;
   color: var(--ink);
-  font-size: .9375rem;
+  font-size: 1rem;
+  animation: toast-enter 240ms ease-out;
 }
 .chart-toast-check {
   display: grid;
+  flex: none;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   background: var(--tint);
   color: var(--accent);
-  font-size: .875rem;
+  font-size: .9375rem;
 }
 .chart-toast-timing {
+  margin-inline-start: auto;
   color: var(--muted);
   font-size: .8125rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+@keyframes toast-enter {
+  from { transform: translateY(12px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chart-toast { animation: none; }
 }
 @media (max-width: 640px), (pointer: coarse) {
   .feedback-stack:has(.chart-toast) {
