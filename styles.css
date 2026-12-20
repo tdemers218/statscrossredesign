@@ -198,3 +198,22 @@ th:last-child, td:last-child { text-align: right; white-space: nowrap; }
   .counts-pending .count-placeholder { inset-inline-end: 10px; }
 }
 .chart-enhanced .detail .count { color: transparent; }
+
+.page-end {
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
+}
+.back-to-top {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 1.25rem;
+  text-decoration: none;
+}
+.back-to-top:hover { background: var(--tint); }
