@@ -285,14 +285,12 @@ th:last-child, td:last-child { text-align: right; white-space: nowrap; }
 }
 .chart-enhanced .detail .count { color: transparent; }
 
-.page-end {
-  display: flex;
-  justify-content: center;
-  margin-top: 24px;
-}
+main { padding-block-end: max(76px, calc(env(safe-area-inset-bottom, 0px) + 64px)); }
 .back-to-top {
   display: grid;
   place-items: center;
+  justify-self: end;
+  pointer-events: auto;
   width: 44px;
   height: 44px;
   border: 1px solid var(--edge);
