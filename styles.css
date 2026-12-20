@@ -318,6 +318,7 @@ main { padding-block-end: max(76px, calc(env(safe-area-inset-bottom, 0px) + 64px
   align-items: center;
   gap: 10px;
   width: min(100%, 330px);
+  margin-block-end: 16px;
   padding: 11px 13px;
   border: 1px solid var(--edge);
   border-inline-start: 4px solid var(--accent);
