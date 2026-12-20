@@ -51,6 +51,10 @@ for (const image of document.querySelectorAll('img.cover')) {
 function redistribute(order, priority, gap) {
   const chosen = new Set(priority);
   const remaining = order.filter(item => !chosen.has(item));
+  for (let index = 2; index + 2 < remaining.length; index += 7) {
+    const nearby = index + (index % 2 === 0 ? 1 : 2);
+    [remaining[index], remaining[nearby]] = [remaining[nearby], remaining[index]];
+  }
   const result = remaining.splice(0, 4);
   const tracked = new Set();
 
@@ -75,6 +79,7 @@ function initChart(table) {
   const status = document.querySelector('#chart-status');
   const category = document.querySelector('main h1').textContent;
   const collator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true });
+  const numberFormat = new Intl.NumberFormat('en');
   const original = Array.from(body.rows, row => {
     const cell = row.querySelector('.title-cell > div');
     const title = cell.firstChild.textContent.trim();
@@ -88,9 +93,10 @@ function initChart(table) {
     placeholder.className = 'count-placeholder';
     placeholder.setAttribute('aria-hidden', 'true');
     countCell.replaceChildren(value, placeholder);
-    return { row, title, detail, count: Number(label.replace(/[^0-9]/g, '')) };
+    return { row, title, detail, value, count: Number(label.replace(/[^0-9]/g, '')) };
   });
 
+  let defaultOrder = original;
   let items = original;
   let tracked = new Set();
   let revealed = false;
@@ -133,9 +139,21 @@ function initChart(table) {
     if (sort.value === 'default') {
       const order = redistribute(items, priority, gap);
       tracked = order.tracked;
-      show(order.result);
+      const visibleItems = new Set(items);
+      const reordered = order.result.values();
+      defaultOrder = defaultOrder.map(item => visibleItems.has(item) ? reordered.next().value : item);
+      items = order.result;
     }
+
+    const rankedCounts = original.map(item => item.count).sort((a, b) => b - a);
+    defaultOrder.forEach((item, index) => {
+      item.count = rankedCounts[index];
+      item.value.textContent = numberFormat.format(item.count);
+    });
+
     revealed = true;
+    if (sort.value === 'default') show(items);
+    else applyControls();
     scrollOrigin = window.scrollY;
     table.classList.remove('counts-pending');
     document.documentElement.classList.remove('chart-enhanced');
@@ -170,7 +188,7 @@ function initChart(table) {
     clearTimeout(timer);
     tracked.clear();
     const kind = filter?.value ?? 'all';
-    items = original.filter(item => {
+    items = defaultOrder.filter(item => {
       item.row.hidden = kind !== 'all' && item.row.dataset.kind !== kind;
       return !item.row.hidden;
     });
