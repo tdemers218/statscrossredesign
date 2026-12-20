@@ -5,6 +5,17 @@ const candidateDepthRatio = 0.4;
 const earliestCandidateIndex = 4;
 const notice = document.querySelector('#cookie-notice');
 
+const backToTop = document.querySelector('.back-to-top');
+if (backToTop) {
+  const updateBackToTop = () => {
+    backToTop.hidden = window.scrollY < window.innerHeight;
+  };
+  window.addEventListener('scroll', updateBackToTop, { passive: true });
+  window.addEventListener('resize', updateBackToTop);
+  window.addEventListener('pageshow', updateBackToTop);
+  updateBackToTop();
+}
+
 function readPreference() {
   try {
     return localStorage.getItem('statscross-cookie-choice') !== null;

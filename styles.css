@@ -300,6 +300,7 @@ main { padding-block-end: max(76px, calc(env(safe-area-inset-bottom, 0px) + 64px
   font-size: 1.25rem;
   text-decoration: none;
 }
+.back-to-top[hidden] { display: none; }
 .back-to-top:hover { background: var(--tint); }
 
 .title-link { text-decoration: none; }
