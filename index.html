@@ -1,723 +1,173 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <meta name="theme-color" content="#040203" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Oracle — Ask</title>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Uncial+Antiqua&display=swap" rel="stylesheet">
-  <style>
-    :root{
-      --bg:#040203; --panel:#0b0b0c; --muted:#9b9b9b; --accent:#8b4bff; --glow:rgba(139,75,255,0.12);
-    }
-    *, *::before, *::after{box-sizing:border-box}
-    html,body{
-      height:100%;
-      width:100%;
-      max-width:100%;
-      overflow-x:hidden;
-      overflow-x:clip;
-      overscroll-behavior-x:none;
-      overscroll-behavior-y:none;
-      touch-action:pan-y pinch-zoom;
-    }
-    body{
-      margin:0;
-      font-family:"Cinzel", serif;
-      color:#efeef0;
-      -webkit-font-smoothing:antialiased;
-      position:relative;
-      min-height:100dvh;
-      display:flex;
-      justify-content:center;
-      padding-top:0;
-      padding-right:max(18px, env(safe-area-inset-right));
-      padding-bottom:28px;
-      padding-left:max(18px, env(safe-area-inset-left));
-      background:var(--bg);
-      width:100%;
-      max-width:100%;
-      overflow-x:hidden;
-      overflow-x:clip;
-      overscroll-behavior-x:none;
-      overscroll-behavior-y:none;
-      touch-action:pan-y pinch-zoom;
-    }
-
-    .bg-parallax-wrap{
-      position:fixed;
-      inset:0;
-      z-index:-2;
-      overflow:hidden;
-      overflow:clip;
-      width:100%;
-      max-width:100%;
-      pointer-events:none;
-      background:#040203;
-    }
-
-    .bg-frame{
-      position:absolute;
-      left:50%;
-      top:-8svh;
-      width:100dvw;
-      min-width:100%;
-      height:118svh;
-      object-fit:cover;
-      object-position:center top;
-      transform:translate3d(-50%, var(--bg-parallax-y, 0px), 0);
-      will-change:transform, opacity;
-      user-select:none;
-      -webkit-user-drag:none;
-      backface-visibility:hidden;
-      -webkit-backface-visibility:hidden;
-      opacity:0;
-      visibility:hidden;
-      pointer-events:none;
-      transition:none;
-    }
-    .bg-frame.is-visible{
-      opacity:1;
-      visibility:visible;
-    }
-
-    .bg-overlay{
-      position:fixed;
-      inset:0;
-      z-index:-1;
-      pointer-events:none;
-      background:
-        linear-gradient(180deg, rgba(0,0,0,0.08) 0%, rgba(0,0,0,0.32) 33%, rgba(0,0,0,0.68) 58%, rgba(4,2,3,0.95) 78%, rgba(4,2,3,1) 100%),
-        radial-gradient(circle at 50% 12%, rgba(139,75,255,0.14), transparent 24%),
-        linear-gradient(180deg, rgba(255,255,255,0.015) 0%, transparent 24%);
-    }
-
-    .scroll-blur-mask{
-      position:fixed;
-      inset:0;
-      z-index:0;
-      pointer-events:none;
-      backdrop-filter:blur(var(--scroll-blur, 0px));
-      -webkit-backdrop-filter:blur(var(--scroll-blur, 0px));
-      -webkit-mask-image:linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.1) 22%, rgba(0,0,0,0.7) 55%, rgba(0,0,0,1) 100%);
-      mask-image:linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.1) 22%, rgba(0,0,0,0.7) 55%, rgba(0,0,0,1) 100%);
-    }
-
-    .wrap{
-      width:100%;
-      max-width:100%;
-      display:grid;
-      grid-template-columns:1fr;
-      gap:14px;
-      justify-items:center;
-      overflow-x:clip;
-      padding-inline:4px;
-      padding-top:14px;
-      padding-bottom:24px;
-    }
-
-    .top-header{
-      width:100%;
-      max-width:100%;
-      text-align:center;
-      padding-top:4px;
-    }
-
-    header{display:flex;gap:12px;align-items:center;justify-content:center;text-align:center;flex-direction:column}
-    .sigil{display:none}
-    h1{font-family:'Uncial Antiqua', serif;margin:0;font-size:28px;line-height:1.1}
-    p.lead{margin:0;color:var(--muted);font-size:16px;line-height:1.35}
-
-    .panel{width:100%;position:relative;isolation:isolate;background:transparent;border-radius:18px;padding:18px;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
-    .form-panel{overflow:visible}
-    .form-panel::before{
-      content:'';
-      position:absolute;
-      inset:0;
-      border-radius:inherit;
-      pointer-events:none;
-      z-index:0;
-      backdrop-filter:blur(20px);
-      -webkit-backdrop-filter:blur(20px);
-      -webkit-mask-image:linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.16) 26%, rgba(0,0,0,0.58) 62%, rgba(0,0,0,1) 100%);
-      mask-image:linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.16) 26%, rgba(0,0,0,0.58) 62%, rgba(0,0,0,1) 100%);
-    }
-    .form-panel::after{
-      content:'';
-      position:absolute;
-      inset:0;
-      border-radius:inherit;
-      pointer-events:none;
-      z-index:0;
-      background:linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.2) 48%, rgba(0,0,0,0.58) 100%);
-    }
-    .form-panel > *{position:relative;z-index:1}
-    .content-start{margin-top:clamp(28svh, 33svh, 36svh)}
-
-    label{display:block;font-size:14px;color:var(--muted);margin-bottom:8px}
-    input,textarea,select{background:rgba(0,0,0,0.18);border:1px solid rgba(255,255,255,0.12);color:inherit;padding:12px 14px;border-radius:10px;outline:none;font-size:17px;line-height:1.35;box-sizing:border-box;width:100%}
-    select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='rgba(255,255,255,0.4)' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
-    button{background:transparent;border:1px solid rgba(255,255,255,0.08);color:inherit;padding:12px 14px;border-radius:10px;outline:none;font-size:17px;line-height:1.35;box-sizing:border-box;width:auto;cursor:pointer}
-    input::placeholder,textarea::placeholder{color:rgba(255,255,255,0.25)}
-    textarea{min-height:150px;resize:vertical}
-
-    .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:stretch;max-width:100%}
-    .small{flex:1 1 100%}
-    .field{width:100%;max-width:100%;min-width:0}
-    .birth-grid{display:grid;grid-template-columns:1.2fr 1fr 0.8fr;gap:10px;max-width:100%}
-    .row > *, .birth-grid > *{min-width:0}
-    .field-note{margin-top:8px;color:rgba(255,255,255,0.52);font-size:12px;letter-spacing:0.04em;text-transform:uppercase;line-height:1.3}
-    .actions{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:16px;flex-wrap:wrap}
-    button.primary{
-      width:100%;
-      max-width:420px;
-      background:rgba(24,16,13,0.92);
-      border:1px solid rgba(194,161,110,0.38);
-      padding:15px 20px;
-      color:rgba(248,236,209,0.96);
-      font-family:'Cinzel',serif;
-      font-weight:700;
-      letter-spacing:0.06em;
-      text-transform:uppercase;
-      text-shadow:0 1px 0 rgba(0,0,0,0.65);
-      box-shadow:
-        inset 0 0 0 1px rgba(255,255,255,0.04),
-        inset 0 -10px 26px rgba(0,0,0,0.36),
-        0 10px 24px rgba(0,0,0,0.38);
-      cursor:pointer;
-      font-size:18px;
-    }
-    button.primary:hover{
-      background:rgba(30,20,16,0.96);
-      border-color:rgba(214,178,121,0.45);
-    }
-    button.primary:active{
-      transform:translateY(1px);
-      box-shadow:
-        inset 0 0 0 1px rgba(255,255,255,0.04),
-        inset 0 -8px 18px rgba(0,0,0,0.4),
-        0 6px 16px rgba(0,0,0,0.4);
-    }
-    button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.09);color:var(--muted);padding:12px 18px;font-size:16px}
-    .result-view{width:100%;max-width:100%;display:flex;flex-direction:column;gap:12px}
-    .result-status{font-size:16px;line-height:1.5;color:rgba(238,232,219,0.95);min-height:28px}
-    .result-output{
-      width:100%;
-      max-height:clamp(360px, 68vh, 78svh);
-      overflow-y:auto;
-      overflow-x:hidden;
-      white-space:pre-wrap;
-      line-height:1.65;
-      font-size:17px;
-      color:rgba(250,244,230,0.95);
-      background:rgba(0,0,0,0.22);
-      border:1px solid rgba(255,255,255,0.08);
-      border-radius:12px;
-      padding:14px;
-    }
-    .result-actions{justify-content:flex-start}
-
-    /* small orb preview */
-    .stage-preview{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 18px;gap:10px;text-align:center}
-    .orb{width:120px;height:120px;border-radius:999px;background:radial-gradient(circle at 30% 30%, rgba(255,255,255,0.05), rgba(139,75,255,0.04));display:flex;align-items:center;justify-content:center;position:relative;box-shadow:0 0 60px rgba(139,75,255,0.12)}
-
-    .muted{color:var(--muted)}
-
-    .typing::after{content:'|';margin-left:6px;color:var(--accent);animation:blink 1s steps(1) infinite}
-    @keyframes blink{50%{opacity:0}}
-
-    @media(min-width:760px){
-      body{
-        padding-top:0;
-        padding-right:max(28px, env(safe-area-inset-right));
-        padding-bottom:42px;
-        padding-left:max(28px, env(safe-area-inset-left));
-      }
-      .wrap{max-width:760px;padding-inline:8px;padding-top:18px}
-      header{flex-direction:row;text-align:left;justify-content:flex-start}
-      .top-header{text-align:left}
-      .sigil{display:block;width:88px;height:88px;flex:0 0 88px}
-      .actions{justify-content:flex-start}
-      button.primary{width:auto;max-width:none}
-      .content-start{margin-top:33vh}
-      h1{font-size:32px}
-      p.lead{font-size:17px}
-      label{font-size:13px}
-      input,textarea,select{font-size:16px}
-      button{font-size:16px}
-      .birth-grid{grid-template-columns:1fr 1fr 0.7fr}
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StatsCross — Preview</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #18243a;
+  --muted: #4b5d74;
+  --paper: #f4f6fb;
+  --line: #d8e0ef;
+  --blue: #234ac4;
+  --night: #14255b;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.5 "Avenir Next", system-ui, sans-serif; }
+.shell { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+header { background: white; border-bottom: 1px solid var(--line); }
+header .shell { display: flex; align-items: center; justify-content: space-between; min-height: 68px; gap: 16px; }
+.brand { color: var(--ink); text-decoration: none; font-size: 1.35rem; font-weight: 800; letter-spacing: -.055em; }
+.brand span { color: var(--blue); }
+.preview { color: var(--muted); font-size: .875rem; }
+main { padding-block: 40px; }
+.hero { background: var(--night); color: white; padding: clamp(24px, 5vw, 66px); border-radius: 24px; display: grid; grid-template-columns: 1.6fr 1fr; gap: 20px; align-items: center; overflow: hidden; }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(2.5rem, 5.6vw, 5.25rem); font-weight: 800; line-height: .99; letter-spacing: -.065em; max-width: 11ch; }
+.hero p { color: #dce5ff; margin-top: 18px; max-width: 42ch; }
+.signal { display: flex; align-items: center; justify-content: center; gap: clamp(4px, 1vw, 11px); height: 170px; }
+.signal span { width: 5%; height: var(--level); border-radius: 20px; background: #7899ff; }
+.signal span:nth-child(3n) { background: #c4d4ff; }
+section { margin-top: 34px; }
+h2 { font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.15; letter-spacing: -.035em; }
+.categories { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+.card { background: white; border: 1px solid var(--line); border-radius: 16px; color: inherit; display: grid; gap: 8px; align-content: start; text-align: left; padding: 18px; font: inherit; cursor: pointer; }
+.card:hover, .card[aria-pressed="true"] { border-color: var(--blue); background: #edf2ff; }
+.card-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 1.25rem; font-weight: 750; }
+.card-heading span { color: var(--blue); }
+.card small, .chart p, .artist { color: var(--muted); }
+.card small { font-size: .875rem; }
+.chart { padding: clamp(18px, 4vw, 36px); background: white; border: 1px solid var(--line); border-radius: 16px; }
+.chart p { margin-block: 6px 14px; }
+ol { list-style: none; padding: 0; margin: 0; counter-reset: rank; }
+li { counter-increment: rank; display: grid; grid-template-columns: 2ch minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); }
+li::before { content: counter(rank); color: var(--muted); }
+li strong, .artist { display: block; }
+.count { font-variant-numeric: tabular-nums; color: var(--blue); font-weight: 750; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+@media (max-width: 700px) {
+  .shell { width: calc(100% - 32px); }
+  main { padding-block: 20px; }
+  .hero { grid-template-columns: 1fr; }
+  .signal { display: none; }
+  .categories { grid-template-columns: 1fr; gap: 8px; }
+  .card { padding: 12px 15px; gap: 3px; }
+}
+</style>
 </head>
 <body>
-  <div class="bg-parallax-wrap" aria-hidden="true">
-    <img id="bgFrameBase" class="bg-frame is-visible" src="oracle.png" alt="" />
-    <img id="bgFrameBlink1" class="bg-frame" src="oracleblink1.png" alt="" />
-    <img id="bgFrameBlink2" class="bg-frame" src="oracleblink2.png" alt="" />
-    <img id="bgFrameBlink3" class="bg-frame" src="oracleblink3.png" alt="" />
+<header>
+  <div class="shell">
+    <a class="brand" href="./" aria-label="StatsCross home">stats<span>cross</span></a>
+    <span class="preview">Concept preview</span>
   </div>
-  <div class="bg-overlay" aria-hidden="true"></div>
-  <div class="scroll-blur-mask" aria-hidden="true"></div>
+</header>
+<main class="shell">
+  <div class="hero">
+    <div>
+      <h1>What’s playing across platforms?</h1>
+      <p>Explore what people are watching, listening to, and reading across streaming services.</p>
+    </div>
+    <div class="signal" aria-hidden="true">
+      <span style="--level:24%"></span><span style="--level:42%"></span><span style="--level:68%"></span>
+      <span style="--level:38%"></span><span style="--level:85%"></span><span style="--level:100%"></span>
+      <span style="--level:65%"></span><span style="--level:53%"></span><span style="--level:84%"></span>
+      <span style="--level:66%"></span><span style="--level:39%"></span><span style="--level:21%"></span>
+    </div>
+  </div>
+  <section aria-labelledby="browse">
+    <h2 id="browse">Browse charts</h2>
+    <div class="categories">
+      <button class="card" type="button" data-category="film" aria-pressed="true" aria-controls="chart">
+        <strong class="card-heading">Film &amp; TV <span aria-hidden="true">›</span></strong>
+        <small>Netflix, Prime Video, HBO Max, Disney+ and Paramount+</small>
+      </button>
+      <button class="card" type="button" data-category="music" aria-pressed="false" aria-controls="chart">
+        <strong class="card-heading">Music <span aria-hidden="true">›</span></strong>
+        <small>Spotify, Apple Music and Deezer</small>
+      </button>
+      <button class="card" type="button" data-category="books" aria-pressed="false" aria-controls="chart">
+        <strong class="card-heading">Books <span aria-hidden="true">›</span></strong>
+        <small>Kindle, Audible, Apple Books and Libby</small>
+      </button>
+    </div>
+  </section>
+  <section class="chart" id="chart" aria-labelledby="chart-title">
+    <h2 id="chart-title" tabindex="-1">Film &amp; TV chart</h2>
+    <p id="chart-caption">Sample data</p>
+    <ol id="entries"></ol>
+  </section>
+</main>
+<script>
+const charts = {
+  film: {
+    title: 'Film & TV',
+    metric: 'views',
+    entries: [
+      ['Severance', 'Series', 84200],
+      ['Dune: Part Two', 'Film', 76400],
+      ['The Bear', 'Series', 61200]
+    ]
+  },
+  music: {
+    title: 'Music',
+    metric: 'plays',
+    entries: [
+      ['Espresso', 'Sabrina Carpenter', 92400],
+      ['Careless Whisper', 'George Michael', 76300],
+      ['How Soon Is Now?', 'The Smiths', 54100]
+    ]
+  },
+  books: {
+    title: 'Books',
+    metric: 'reads and listens',
+    entries: [
+      ['Project Hail Mary', 'Andy Weir', 12800],
+      ['The Hobbit', 'J.R.R. Tolkien', 9400],
+      ['The Thursday Murder Club', 'Richard Osman', 7500]
+    ]
+  }
+};
+const number = new Intl.NumberFormat('en');
+const buttons = document.querySelectorAll('[data-category]');
+const title = document.querySelector('#chart-title');
+const caption = document.querySelector('#chart-caption');
+const entries = document.querySelector('#entries');
 
-  <main class="wrap">
-    <section class="top-header">
-      <header>
-        <div class="sigil" aria-hidden></div>
-        <div>
-          <h1>The Oracle</h1>
-          <p class="lead">Speak your intent. The Oracle listens.</p>
-        </div>
-      </header>
-    </section>
+function showChart(category) {
+  const chart = charts[category];
+  for (const button of buttons) {
+    button.setAttribute('aria-pressed', String(button.dataset.category === category));
+  }
+  title.textContent = chart.title + ' chart';
+  caption.textContent = 'Sample ' + chart.metric;
+  entries.replaceChildren(...chart.entries.map(([name, detail, total]) => {
+    const row = document.createElement('li');
+    const description = document.createElement('div');
+    const label = document.createElement('strong');
+    const secondary = document.createElement('span');
+    const count = document.createElement('span');
 
-    <section class="panel form-panel content-start">
-      <form id="oracleForm" class="mt">
-        <div class="row">
-          <div class="small field">
-            <label for="name">Name (optional)</label>
-            <input id="name" name="name" placeholder="—" />
-          </div>
-          <div class="field">
-            <label>Birth date (optional)</label>
-            <div class="birth-grid">
-              <select id="birthYear" name="birthYear" aria-label="Birth year">
-                <option value="">Year</option>
-              </select>
-              <select id="birthMonth" name="birthMonth" aria-label="Birth month">
-                <option value="">Month</option>
-                <option value="01">January</option>
-                <option value="02">February</option>
-                <option value="03">March</option>
-                <option value="04">April</option>
-                <option value="05">May</option>
-                <option value="06">June</option>
-                <option value="07">July</option>
-                <option value="08">August</option>
-                <option value="09">September</option>
-                <option value="10">October</option>
-                <option value="11">November</option>
-                <option value="12">December</option>
-              </select>
-              <select id="birthDay" name="birthDay" aria-label="Birth day">
-                <option value="">Day</option>
-              </select>
-            </div>
-            <div class="field-note">Choose year, month, and day</div>
-          </div>
-        </div>
+    label.textContent = name;
+    secondary.className = 'artist';
+    secondary.textContent = detail;
+    count.className = 'count';
+    count.textContent = number.format(total);
+    description.append(label, secondary);
+    row.append(description, count);
+    return row;
+  }));
+}
 
-        <div style="margin-top:12px">
-          <label for="question">Question for the Oracle</label>
-          <textarea id="question" name="question" placeholder="Pose your question to the Oracle..." required></textarea>
-        </div>
-
-        <div class="actions">
-          <button class="primary" type="submit">Ask the Oracle</button>
-          <button class="ghost" type="button" id="clearBtn">Clear</button>
-        </div>
-      </form>
-
-      <div id="oracleResultView" class="result-view" hidden>
-        <div id="oracleStatus" class="result-status" aria-live="polite"></div>
-        <div id="oracleOutput" class="result-output" hidden></div>
-        <div class="actions result-actions">
-          <button id="askAnotherBtn" class="ghost" type="button">Ask another question</button>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <script>
-    const form = document.getElementById('oracleForm');
-    const clearBtn = document.getElementById('clearBtn');
-    const resultView = document.getElementById('oracleResultView');
-    const resultStatus = document.getElementById('oracleStatus');
-    const resultOutput = document.getElementById('oracleOutput');
-    const askAnotherBtn = document.getElementById('askAnotherBtn');
-    const bgFrames = {
-      base: document.getElementById('bgFrameBase'),
-      blink1: document.getElementById('bgFrameBlink1'),
-      blink2: document.getElementById('bgFrameBlink2'),
-      blink3: document.getElementById('bgFrameBlink3')
-    };
-    const bgFrameList = Object.values(bgFrames).filter(Boolean);
-    const scroller = document.scrollingElement || document.documentElement;
-    const birthYear = document.getElementById('birthYear');
-    const birthMonth = document.getElementById('birthMonth');
-    const birthDay = document.getElementById('birthDay');
-
-    let parallaxTicking = false;
-    let parallaxMaxShift = 0;
-    let parallaxBaseShift = 0;
-    let blinkTimer = null;
-    let blinkInProgress = false;
-    let blinkFramesReady = false;
-    let oracleBundleString = '';
-    let injectSelectionUrl = '';
-    const INJECT_POST_FIELD = 'value';
-    window.oracleBundleString = oracleBundleString;
-    window.oracleInjectSelectionUrl = injectSelectionUrl;
-
-    function recalcParallaxMetrics(){
-      const vh = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
-      parallaxBaseShift = -Math.min(vh * 0.06, 48);
-      parallaxMaxShift = Math.min(vh * 0.2, 130);
-    }
-
-    function updateParallax(){
-      if(!bgFrameList.length) return;
-      const maxScroll = Math.max(1, scroller.scrollHeight - scroller.clientHeight);
-      const rawTop = scroller.scrollTop;
-      const top = Math.min(maxScroll, Math.max(0, rawTop));
-      const progress = top / maxScroll;
-      const shift = parallaxBaseShift - (parallaxMaxShift * progress);
-      document.documentElement.style.setProperty('--bg-parallax-y', `${shift.toFixed(2)}px`);
-      const blurPx = 20 * progress;
-      document.documentElement.style.setProperty('--scroll-blur', `${blurPx.toFixed(2)}px`);
-      parallaxTicking = false;
-    }
-
-    function showBlinkFrame(name){
-      for(const [key, el] of Object.entries(bgFrames)){
-        if(!el) continue;
-        if(key === name) el.classList.add('is-visible');
-        else el.classList.remove('is-visible');
-      }
-    }
-
-    async function preloadBlinkFrames(){
-      const jobs = bgFrameList.map((img)=>{
-        if(!img) return Promise.resolve();
-        if(img.decode){
-          return img.decode().catch(()=>{});
-        }
-        if(img.complete) return Promise.resolve();
-        return new Promise((resolve)=>{
-          img.addEventListener('load', resolve, { once:true });
-          img.addEventListener('error', resolve, { once:true });
-        });
-      });
-      await Promise.all(jobs);
-      blinkFramesReady = true;
-    }
-
-    function scheduleNextBlink(){
-      if(blinkTimer) clearTimeout(blinkTimer);
-      const nextDelay = 7000 + Math.floor(Math.random() * 3001);
-      blinkTimer = setTimeout(runBlinkSequence, nextDelay);
-    }
-
-    function runBlinkSequence(){
-      if(blinkInProgress || document.hidden || !blinkFramesReady) return scheduleNextBlink();
-      blinkInProgress = true;
-      const sequence = ['blink1', 'blink2', 'blink3', 'blink2', 'blink1', 'base'];
-      const stepMs = 52;
-      sequence.forEach((name, index)=>{
-        setTimeout(()=>{ showBlinkFrame(name); }, index * stepMs);
-      });
-      setTimeout(()=>{
-        blinkInProgress = false;
-        scheduleNextBlink();
-      }, (sequence.length * stepMs) + 20);
-    }
-
-    function requestParallax(){
-      if(parallaxTicking) return;
-      parallaxTicking = true;
-      requestAnimationFrame(updateParallax);
-    }
-
-    function lockHorizontalScroll(){
-      if(window.scrollX !== 0){
-        window.scrollTo(0, window.scrollY);
-      }
-      if(scroller && scroller.scrollLeft !== 0){
-        scroller.scrollLeft = 0;
-      }
-      if(document.body && document.body.scrollLeft !== 0){
-        document.body.scrollLeft = 0;
-      }
-      if(document.documentElement && document.documentElement.scrollLeft !== 0){
-        document.documentElement.scrollLeft = 0;
-      }
-    }
-
-    window.addEventListener('scroll', ()=>{ lockHorizontalScroll(); requestParallax(); }, { passive:true });
-    window.addEventListener('touchmove', lockHorizontalScroll, { passive:true });
-    window.addEventListener('resize', lockHorizontalScroll, { passive:true });
-    window.addEventListener('resize', ()=>{ recalcParallaxMetrics(); requestParallax(); });
-    window.addEventListener('load', async ()=>{
-      showBlinkFrame('base');
-      lockHorizontalScroll();
-      recalcParallaxMetrics();
-      requestParallax();
-      await preloadBlinkFrames();
-      scheduleNextBlink();
-    });
-    document.addEventListener('visibilitychange', ()=>{
-      if(document.hidden){
-        if(blinkTimer) clearTimeout(blinkTimer);
-        blinkTimer = null;
-        showBlinkFrame('base');
-        blinkInProgress = false;
-        return;
-      }
-      if(!blinkInProgress) scheduleNextBlink();
-    });
-    void initInjectFromPath();
-    initializeBirthDateSelects();
-    recalcParallaxMetrics();
-    requestParallax();
-
-    function updateDays(){
-      const y = parseInt(birthYear.value) || 0;
-      const m = parseInt(birthMonth.value) || 0;
-      const daysInMonth = (y && m) ? new Date(y, m, 0).getDate() : 31;
-      const current = birthDay.value;
-      birthDay.innerHTML = '<option value="">Day</option>';
-      for(let d = 1; d <= daysInMonth; d++){
-        const opt = document.createElement('option');
-        opt.value = String(d).padStart(2,'0');
-        opt.textContent = String(d);
-        birthDay.appendChild(opt);
-      }
-      if(current && parseInt(current) <= daysInMonth) birthDay.value = current;
-    }
-
-    function initializeBirthDateSelects(){
-      const currentYear = new Date().getFullYear();
-      for(let year = currentYear; year >= currentYear - 120; year--){
-        const option = document.createElement('option');
-        option.value = String(year);
-        option.textContent = String(year);
-        birthYear.appendChild(option);
-      }
-      updateDays();
-    }
-
-    birthMonth.addEventListener('change', updateDays);
-    birthYear.addEventListener('change', updateDays);
-
-    function getBirthDateISO(){
-      const year = birthYear.value;
-      const month = birthMonth.value;
-      const day = birthDay.value;
-      if(!year && !month && !day) return null;
-      if(!(year && month && day)) return null;
-      return `${year}-${month}-${day}`;
-    }
-
-    function deriveAgeFromISO(iso){
-      if(!iso) return null;
-      const birth = new Date(iso);
-      if(Number.isNaN(birth.getTime())) return null;
-      const now = new Date();
-      let age = now.getUTCFullYear() - birth.getUTCFullYear();
-      const hadBirthday =
-        now.getUTCMonth() > birth.getUTCMonth() ||
-        (now.getUTCMonth() === birth.getUTCMonth() && now.getUTCDate() >= birth.getUTCDate());
-      if(!hadBirthday) age -= 1;
-      if(age < 0 || age > 130) return null;
-      return age;
-    }
-
-    function getStarSignFromISO(iso){
-      if(!iso) return '—';
-      const date = new Date(iso);
-      if(Number.isNaN(date.getTime())) return '—';
-      const month = date.getUTCMonth() + 1;
-      const day = date.getUTCDate();
-      if((month === 3 && day >= 21) || (month === 4 && day <= 19)) return 'Aries';
-      if((month === 4 && day >= 20) || (month === 5 && day <= 20)) return 'Taurus';
-      if((month === 5 && day >= 21) || (month === 6 && day <= 20)) return 'Gemini';
-      if((month === 6 && day >= 21) || (month === 7 && day <= 22)) return 'Cancer';
-      if((month === 7 && day >= 23) || (month === 8 && day <= 22)) return 'Leo';
-      if((month === 8 && day >= 23) || (month === 9 && day <= 22)) return 'Virgo';
-      if((month === 9 && day >= 23) || (month === 10 && day <= 22)) return 'Libra';
-      if((month === 10 && day >= 23) || (month === 11 && day <= 21)) return 'Scorpio';
-      if((month === 11 && day >= 22) || (month === 12 && day <= 21)) return 'Sagittarius';
-      if((month === 12 && day >= 22) || (month === 1 && day <= 19)) return 'Capricorn';
-      if((month === 1 && day >= 20) || (month === 2 && day <= 18)) return 'Aquarius';
-      return 'Pisces';
-    }
-
-    function buildVeryShortSummary(text){
-      const clean = String(text || '').replace(/\s+/g, ' ').trim();
-      if(!clean) return '—';
-      const firstSentence = clean.split(/(?<=[.!?])\s+/)[0] || clean;
-      if(firstSentence.length <= 110) return firstSentence;
-      return `${firstSentence.slice(0, 107).trim()}...`;
-    }
-
-    function updateOracleBundle(name, birthday, question, answerText){
-      const safeName = (name && name.trim()) ? name.trim() : '—';
-      const age = deriveAgeFromISO(birthday);
-      const starSign = getStarSignFromISO(birthday);
-      const summary = buildVeryShortSummary(answerText);
-      oracleBundleString = `${safeName}, ${age ?? '—'}, ${starSign}, ${question.trim()}, ${summary}`;
-      window.oracleBundleString = oracleBundleString;
-    }
-
-    function buildInjectSelectionUrl(resolvedId){
-      return `https://11z.co/_w/${encodeURIComponent(resolvedId)}/selection`;
-    }
-
-    function extractInjectIdFromPath(){
-      const normalized = window.location.pathname.replace(/^\/+|\/+$/g, '');
-      if(!normalized) return '';
-      return decodeURIComponent(normalized.split('/')[0] || '').trim();
-    }
-
-    function clearPathFromAddressBar(){
-      const cleanedUrl = `/${window.location.search}${window.location.hash}`;
-      window.history.replaceState({}, '', cleanedUrl);
-    }
-
-    async function resolveInjectId(rawId){
-      const response = await fetch(`/api/getInjectID?id=${encodeURIComponent(rawId)}`);
-      let data = null;
-      try{
-        data = await response.json();
-      }catch(_error){
-        throw new Error('Invalid response payload');
-      }
-      if(!response.ok || !data?.extractedID){
-        throw new Error(data?.message || 'Unable to resolve ID');
-      }
-      return String(data.extractedID);
-    }
-
-    async function initInjectFromPath(){
-      const rawIdFromPath = extractInjectIdFromPath();
-      if(!rawIdFromPath) return;
-      clearPathFromAddressBar();
-      try{
-        const resolvedId = await resolveInjectId(rawIdFromPath);
-        injectSelectionUrl = buildInjectSelectionUrl(resolvedId);
-        window.oracleInjectSelectionUrl = injectSelectionUrl;
-      }catch(error){
-        injectSelectionUrl = '';
-        window.oracleInjectSelectionUrl = '';
-        console.error('[InjectID]', error);
-      }
-    }
-
-    async function postOracleBundleToInject(){
-      if(!injectSelectionUrl || !oracleBundleString) return false;
-      try{
-        await fetch(injectSelectionUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ [INJECT_POST_FIELD]: oracleBundleString }),
-          keepalive: true
-        });
-        return true;
-      }catch(error){
-        console.error('[Inject POST]', error);
-        return false;
-      }
-    }
-
-    function disableForm(dis){
-      Array.from(form.elements).forEach(el=>el.disabled = !!dis);
-    }
-
-    function showLoadingState(){
-      form.hidden = true;
-      resultView.hidden = false;
-      resultOutput.hidden = true;
-      resultOutput.textContent = '';
-      resultStatus.textContent = 'The Oracle is gathering signs...';
-    }
-
-    function showFormState(){
-      resultView.hidden = true;
-      resultStatus.textContent = '';
-      resultOutput.hidden = true;
-      resultOutput.textContent = '';
-      form.hidden = false;
-      disableForm(false);
-    }
-
-    function wait(ms){
-      return new Promise(resolve=>setTimeout(resolve, ms));
-    }
-
-    async function runLoadingPhrases(){
-      const phrases = [
-        'Opening the hidden gate...',
-        'Reading the ash and ember...',
-        'Tracing the older runes...',
-        'Listening to the breath between signs...',
-        'Gathering the final omen...'
-      ];
-      for(const phrase of phrases){
-        resultStatus.textContent = phrase;
-        const delay = 1000 + Math.floor(Math.random() * 2001);
-        await wait(delay);
-      }
-    }
-
-    async function askOracle(data){
-      try{
-        const resp = await fetch('/api/oracle', {
-          method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(data)
-        });
-        if(!resp.ok) throw new Error('bad response');
-        return await resp.json();
-      }catch(err){
-        return { error:true, message: 'Could not reach the oracle.' };
-      }
-    }
-
-    function typeOut(text, el, ms=18){
-      el.hidden = false; el.textContent = ''; el.classList.add('typing');
-      return new Promise(resolve=>{
-        let i=0; const id = setInterval(()=>{
-          el.textContent += text.charAt(i); i++;
-          if(i>=text.length){ clearInterval(id); el.classList.remove('typing'); resolve(); }
-        }, ms);
-      });
-    }
-
-    form.addEventListener('submit', async (e)=>{
-      e.preventDefault();
-      const name = form.name.value.trim();
-      const birthday = getBirthDateISO();
-      const question = form.question.value.trim();
-      if(!question) return;
-
-      disableForm(true);
-      showLoadingState();
-      const send = { name, birthday, question };
-      const responsePromise = askOracle(send);
-      await runLoadingPhrases();
-      const res = await responsePromise;
-
-      if(res.error){
-        resultStatus.textContent = 'Oracle:';
-        const errorText = res.message || 'A shadowed reply: try again later.';
-        await typeOut(errorText, resultOutput);
-        updateOracleBundle(name, birthday, question, errorText);
-        void postOracleBundleToInject();
-        resultOutput.scrollTop = 0;
-        return;
-      }
-
-      resultStatus.textContent = 'Oracle:';
-      const text = res.reading || (res.raw && res.raw.choices && res.raw.choices[0] && res.raw.choices[0].message && res.raw.choices[0].message.content) || res.message || 'The oracle is silent.';
-      await typeOut(text, resultOutput, 18);
-      updateOracleBundle(name, birthday, question, text);
-      void postOracleBundleToInject();
-      resultOutput.scrollTop = 0;
-    });
-
-    clearBtn.addEventListener('click', ()=>{ form.name.value=''; birthYear.value=''; birthMonth.value=''; birthDay.value=''; form.question.value=''; });
-    askAnotherBtn.addEventListener('click', ()=>{ showFormState(); });
-  </script>
+for (const button of buttons) {
+  button.addEventListener('click', () => {
+    showChart(button.dataset.category);
+    title.focus();
+  });
+}
+showChart('film');
+</script>
 </body>
 </html>
