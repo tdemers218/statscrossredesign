@@ -25,7 +25,28 @@ h1 { font-size: clamp(2rem, 5vw, 3.25rem); letter-spacing: -.05em; line-height: 
 h2 { font-size: 1.25rem; letter-spacing: -.025em; }
 .intro { margin-bottom: 26px; }
 .intro p { margin-top: 8px; color: var(--muted); }
-.back { display: inline-block; color: var(--accent); margin-bottom: 18px; font-size: .875rem; text-underline-offset: 3px; }
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  margin-bottom: 8px;
+  padding-inline: 4px 8px;
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: .875rem;
+  font-weight: 550;
+  text-decoration: none;
+}
+.back::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 0 1.5px 1.5px;
+  transform: rotate(45deg);
+}
+.back:hover { background: var(--tint); color: var(--accent); }
 .overview {
   padding: clamp(18px, 4vw, 36px);
   border: 1px solid var(--edge);
