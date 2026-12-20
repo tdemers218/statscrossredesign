@@ -287,10 +287,12 @@ th:last-child, td:last-child { text-align: right; white-space: nowrap; }
 
 main { padding-block-end: max(76px, calc(env(safe-area-inset-bottom, 0px) + 64px)); }
 .back-to-top {
+  position: fixed;
+  z-index: 2;
+  inset-block-end: max(16px, env(safe-area-inset-bottom));
+  inset-inline-end: max(16px, env(safe-area-inset-right));
   display: grid;
   place-items: center;
-  justify-self: end;
-  pointer-events: auto;
   width: 44px;
   height: 44px;
   border: 1px solid var(--edge);
