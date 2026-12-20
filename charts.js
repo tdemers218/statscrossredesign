@@ -107,6 +107,7 @@ function initChart(table) {
   let revealed = false;
   let remembered = false;
   let timer;
+  let returnFrame;
   const loadingStartedAt = performance.now();
   let scrollOrigin = window.scrollY;
 
@@ -131,6 +132,33 @@ function initChart(table) {
     if (top >= bottom) return [];
     return Array.from(candidates, item => ({ item, rect: item.row.getBoundingClientRect() }))
       .filter(({ rect }) => rect.bottom > top && rect.top < bottom && rect.height > 0);
+  }
+
+  function stopReturn() {
+    if (returnFrame === undefined) return;
+    cancelAnimationFrame(returnFrame);
+    returnFrame = undefined;
+    scrollOrigin = window.scrollY;
+  }
+
+  function returnToTop() {
+    const start = window.scrollY;
+    if (!start || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      window.scrollTo(0, 0);
+      scrollOrigin = window.scrollY;
+      return;
+    }
+
+    const startedAt = performance.now();
+    const duration = Math.min(850, 360 + Math.sqrt(start) * 4);
+    function frame(now) {
+      const progress = Math.min(1, (now - startedAt) / duration);
+      const easing = progress * progress * (3 - 2 * progress);
+      window.scrollTo(0, start * (1 - easing));
+      scrollOrigin = window.scrollY;
+      returnFrame = progress < 1 ? requestAnimationFrame(frame) : undefined;
+    }
+    returnFrame = requestAnimationFrame(frame);
   }
 
   function reveal() {
@@ -170,8 +198,7 @@ function initChart(table) {
     document.documentElement.classList.remove('chart-enhanced');
     status.textContent = 'Sample counts';
 
-    window.scrollTo(0, 0);
-    scrollOrigin = window.scrollY;
+    returnToTop();
 
     const elapsed = ((performance.now() - loadingStartedAt) / 1000).toFixed(1);
     const toast = document.createElement('div');
@@ -233,8 +260,11 @@ function initChart(table) {
   });
   filter?.addEventListener('change', applyControls);
   sort.addEventListener('change', applyControls);
+  for (const event of ['wheel', 'touchmove', 'pointerdown', 'keydown']) {
+    window.addEventListener(event, stopReturn, { passive: true });
+  }
   window.addEventListener('scroll', () => {
-    if (Math.abs(window.scrollY - scrollOrigin) < scrollTolerance) return;
+    if (returnFrame !== undefined || Math.abs(window.scrollY - scrollOrigin) < scrollTolerance) return;
     scrollOrigin = window.scrollY;
     schedule();
   }, { passive: true });
