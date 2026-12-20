@@ -149,7 +149,7 @@ th:last-child, td:last-child { text-align: right; white-space: nowrap; }
   position: fixed;
   z-index: 2;
   inset: auto 16px 16px;
-  max-width: 540px;
+  max-width: 710px;
   margin-inline: auto;
   display: flex;
   align-items: center;
@@ -162,16 +162,25 @@ th:last-child, td:last-child { text-align: right; white-space: nowrap; }
   box-shadow: 0 4px 20px #20282d20;
 }
 .cookie-banner[hidden] { display: none; }
-.cookie-banner p { color: var(--muted); font-size: .875rem; }
+.cookie-banner h2 { font-size: 1rem; }
+.cookie-banner p { margin-top: 4px; color: var(--muted); font-size: .875rem; }
+.cookie-actions { display: flex; flex-wrap: wrap; gap: 8px; flex: none; }
 .cookie-banner button {
   flex: none;
   padding: 7px 12px;
-  border: 0;
+  border: 1px solid var(--accent);
   border-radius: 6px;
   background: var(--accent);
   color: white;
   font: inherit;
+  font-size: .875rem;
   cursor: pointer;
+}
+.cookie-banner [data-cookie-choice="essential"] { background: var(--surface); color: var(--accent); }
+.cookie-banner button:hover { filter: brightness(.93); }
+@media (max-width: 640px) {
+  .cookie-banner { align-items: stretch; flex-direction: column; }
+  .cookie-actions { justify-content: flex-end; }
 }
 @media (max-width: 510px) {
   .counts-pending .count-placeholder { inset-inline-end: 10px; }

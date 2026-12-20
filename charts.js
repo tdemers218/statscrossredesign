@@ -5,7 +5,7 @@ const notice = document.querySelector('#cookie-notice');
 
 function readPreference() {
   try {
-    return localStorage.getItem('statscross-notice') === 'dismissed';
+    return localStorage.getItem('statscross-cookie-choice') !== null;
   } catch {
     return false;
   }
@@ -13,14 +13,17 @@ function readPreference() {
 
 if (notice && !readPreference()) {
   notice.hidden = false;
-  document.querySelector('#cookie-dismiss').addEventListener('click', () => {
-    try {
-      localStorage.setItem('statscross-notice', 'dismissed');
-    } catch {
-      // Dismiss for this page when storage is unavailable.
-    }
-    notice.hidden = true;
-  });
+  for (const button of notice.querySelectorAll('[data-cookie-choice]')) {
+    button.addEventListener('click', () => {
+      try {
+        localStorage.setItem('statscross-cookie-choice', button.dataset.cookieChoice);
+      } catch {
+        // Dismiss for this page when storage is unavailable.
+      }
+      notice.hidden = true;
+      notice.dispatchEvent(new Event('cookie-choice'));
+    });
+  }
 }
 
 for (const image of document.querySelectorAll('img.cover')) {
@@ -195,7 +198,7 @@ function initChart(table) {
     if (!revealed) schedule();
     else clearTimeout(timer);
   });
-  document.querySelector('#cookie-dismiss')?.addEventListener('click', () => {
+  notice?.addEventListener('cookie-choice', () => {
     if (!revealed) schedule();
   });
 
