@@ -5,6 +5,18 @@ const candidateDepthRatio = 0.4;
 const earliestCandidateIndex = 4;
 const notice = document.querySelector('#cookie-notice');
 
+function updatePointerMode(event) {
+  if (!event.pointerType) return;
+  const touch = event.pointerType === 'touch';
+  const root = document.documentElement;
+  if (root.hasAttribute('data-touch-input') !== touch) {
+    root.toggleAttribute('data-touch-input', touch);
+  }
+}
+
+document.addEventListener('pointerover', updatePointerMode, { passive: true });
+document.addEventListener('pointermove', updatePointerMode, { passive: true });
+
 let returnFrame;
 const returnCallbacks = [];
 
