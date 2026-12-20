@@ -249,7 +249,16 @@ function initChart(table, entryScroll) {
       const toast = document.createElement('div');
       toast.className = 'chart-toast';
       toast.setAttribute('role', 'status');
-      toast.textContent = 'Results loaded in ' + elapsed + ' s';
+      const check = document.createElement('span');
+      check.className = 'chart-toast-check';
+      check.setAttribute('aria-hidden', 'true');
+      check.textContent = '✓';
+      const label = document.createElement('strong');
+      label.textContent = 'Results loaded';
+      const timing = document.createElement('span');
+      timing.className = 'chart-toast-timing';
+      timing.textContent = 'in ' + elapsed + ' s';
+      toast.append(check, label, timing);
       notice.before(toast);
       setTimeout(() => toast.remove(), 5000);
     });
