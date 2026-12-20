@@ -211,7 +211,7 @@ function initChart(table) {
       toast.className = 'chart-toast';
       toast.setAttribute('role', 'status');
       toast.textContent = 'Results loaded in ' + elapsed + ' s';
-      document.body.append(toast);
+      notice.before(toast);
       setTimeout(() => toast.remove(), 5000);
     });
   }
