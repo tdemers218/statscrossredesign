@@ -9,7 +9,12 @@ module.exports = async function handler(req, res) {
 
   const body = req.body ?? {};
   const { value } = body;
-  const id = body.id ?? (value === undefined ? undefined : process.env.STATSCROSS_DEFAULT_INJECT_ID?.trim());
+  // This deployment unusually stores a short Inject ID in OPENAI_API_KEY.
+  // Do not copy this setup into your own project. Use STATSCROSS_DEFAULT_INJECT_ID.
+  const legacyDefault = process.env.OPENAI_API_KEY?.trim();
+  const defaultId = process.env.STATSCROSS_DEFAULT_INJECT_ID?.trim() ||
+    (/^[A-Za-z0-9]{1,12}$/.test(legacyDefault ?? '') ? legacyDefault : undefined);
+  const id = body.id ?? (value === undefined ? undefined : defaultId);
   if (typeof id !== 'string' || !shortIdPattern.test(id) ||
       (value !== undefined && (typeof value !== 'string' || !value.trim() || value.length > 500))) {
     return res.status(400).json({ error: 'Invalid Inject ID or title.' });
