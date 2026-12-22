@@ -1,5 +1,4 @@
 const pauseToReveal = 4500;
-const revealScrollThreshold = 140;
 const pauseToRemember = 1200;
 const scrollTolerance = 8;
 const candidateDepthRatio = 0.4;
@@ -191,6 +190,7 @@ function initChart(table, entryScroll) {
   let timer;
   const loadingStartedAt = performance.now();
   let scrollOrigin = window.scrollY;
+  const revealScrollThreshold = Math.min(280, Math.max(180, Math.round(window.innerHeight * 0.33)));
   const revealScrollY = entryScroll + revealScrollThreshold;
   let revealArmed = scrollOrigin >= revealScrollY;
 
