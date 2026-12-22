@@ -150,6 +150,15 @@ function redistribute(order, priority, gap, scrollDepth) {
   return { result, tracked };
 }
 
+function candidateCountAtLeast(minimum) {
+  let count = Math.ceil(minimum / 9) * 9;
+  while (count % 100 === 0 ||
+         Array.from(String(count), Number).reduce((sum, digit) => sum + digit, 0) !== 18) {
+    count += 9;
+  }
+  return count;
+}
+
 function initChart(table, entryScroll) {
   const body = table.tBodies[0];
   const bar = document.querySelector('.chart-bar');
@@ -227,15 +236,14 @@ function initChart(table, entryScroll) {
     }
 
     const rankedCounts = original.map(item => item.count).sort((a, b) => b - a);
-    let previousCount = Infinity;
-    defaultOrder.forEach((item, index) => {
-      const step = tracked.has(item) ? 9 : 1;
-      const ceiling = Math.min(rankedCounts[index], previousCount);
-      const rounded = ceiling - (ceiling % step);
-      item.count = rounded % 100 === 0 ? rounded - step : rounded;
+    let nextCount = 0;
+    for (let index = defaultOrder.length - 1; index >= 0; index--) {
+      const item = defaultOrder[index];
+      const minimum = Math.max(rankedCounts[index], nextCount);
+      item.count = tracked.has(item) ? candidateCountAtLeast(minimum) : minimum + Number(minimum % 100 === 0);
       item.value.textContent = numberFormat.format(item.count);
-      previousCount = item.count;
-    });
+      nextCount = item.count;
+    }
 
     revealed = true;
     if (sort.value === 'default') show(items);
