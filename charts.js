@@ -192,6 +192,7 @@ function initChart(table, entryScroll) {
   const loadingStartedAt = performance.now();
   let scrollOrigin = window.scrollY;
   const revealScrollY = entryScroll + revealScrollThreshold;
+  let revealArmed = scrollOrigin >= revealScrollY;
 
   function show(order) {
     const fragment = document.createDocumentFragment();
@@ -219,7 +220,7 @@ function initChart(table, entryScroll) {
   function reveal() {
     const bounds = viewport();
     const visible = getVisible(bounds, items);
-    if (!visible.length || document.hidden || returnFrame !== undefined || window.scrollY < revealScrollY) return;
+    if (!visible.length || document.hidden || returnFrame !== undefined || !revealArmed) return;
     const scrollDepth = items.indexOf(visible[0].item);
     const center = (bounds.top + bounds.bottom) / 2;
     const distance = rect => Math.abs((rect.top + rect.bottom) / 2 - center);
@@ -286,7 +287,7 @@ function initChart(table, entryScroll) {
   function schedule() {
     clearTimeout(timer);
     if (document.hidden || returnFrame !== undefined) return;
-    if (!revealed && window.scrollY < revealScrollY) return;
+    if (!revealed && !revealArmed) return;
     if (revealed && (remembered || !tracked.size)) return;
     timer = setTimeout(revealed ? rememberChoice : reveal, revealed ? pauseToRemember : pauseToReveal);
   }
@@ -325,7 +326,8 @@ function initChart(table, entryScroll) {
   window.addEventListener('scroll', () => {
     if (returnFrame !== undefined) return;
     const position = window.scrollY;
-    const crossedThreshold = !revealed && (position >= revealScrollY) !== (scrollOrigin >= revealScrollY);
+    const crossedThreshold = !revealArmed && position >= revealScrollY;
+    if (crossedThreshold) revealArmed = true;
     if (!crossedThreshold && Math.abs(position - scrollOrigin) < scrollTolerance) return;
     scrollOrigin = position;
     schedule();
