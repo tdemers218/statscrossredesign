@@ -32,24 +32,8 @@ function appleTitles(data) {
   const entries = data.feed?.entry ?? [];
   return entries.flatMap(entry => {
     const title = entry['im:name']?.label;
-    const href = entry.id?.label;
-    const image = entry['im:image']?.at(-1)?.label;
-    if (!title || !href || !image) return [];
-    return [{ title, kind: 'movies', href, image }];
+    return title ? [{ title, kind: 'movies' }] : [];
   });
-}
-
-async function fillSeries(item) {
-  try {
-    const show = await readChart('https://api.tvmaze.com/singlesearch/shows?q=' + encodeURIComponent(item.title), 'json');
-    const normalize = value => value.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '');
-    if (normalize(show.name) === normalize(item.title) && show.image?.medium) {
-      return { ...item, href: show.url, image: show.image.medium };
-    }
-  } catch {
-    // A title without artwork can still promote a matching catalog entry.
-  }
-  return item;
 }
 
 module.exports = async function handler(req, res) {
@@ -67,7 +51,7 @@ module.exports = async function handler(req, res) {
   }
 
   const netflixRows = netflix.value ?? [];
-  const series = await Promise.all(netflixRows.filter(item => item.kind === 'tv').slice(0, 10).map(fillSeries));
+  const series = netflixRows.filter(item => item.kind === 'tv').slice(0, 10);
   const netflixMovies = netflixRows.filter(item => item.kind === 'movies').slice(0, 10);
   const appleMovies = (apple.value ?? []).slice(0, 12);
   const titles = [];

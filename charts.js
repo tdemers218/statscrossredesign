@@ -152,24 +152,28 @@ function redistribute(order, priority, gap, scrollDepth) {
 // Each order is a permutation of the corresponding prefix of the Music popularity chart.
 const musicTitleOrders = {
   10: [
-    3, 1, 2, 4, 5, 7, 12, 11, 8, 15, 6, 9, 0, 17, 14, 13,
-    18, 16, 28, 19, 20, 24, 22, 21, 23, 25, 26, 34, 27, 29, 30, 10,
-    31, 38, 33, 35, 36, 37, 45, 39, 41, 32, 42, 40, 43, 49, 44, 47,
-    48, 56, 53, 51, 57, 46, 52, 54, 55, 60, 62, 67, 65, 68, 66, 63,
-    50, 64, 70, 58, 61, 77, 69, 71, 72, 73, 59, 76, 74, 80, 81, 79,
-    83, 78, 75, 82, 84, 85, 86, 94, 88, 87, 89, 91, 90, 92, 93, 105,
-    96, 97, 98, 95, 101, 102, 99, 103, 100, 104, 107, 106
+    0, 1, 21, 11, 4, 5, 8, 10, 15, 9, 3, 31, 6, 13, 26, 18,
+    14, 16, 28, 22, 17, 24, 27, 7, 42, 38, 25, 30, 108, 29, 23, 43,
+    36, 19, 35, 34, 46, 60, 40, 48, 33, 47, 20, 12, 44, 41, 50, 65,
+    45, 55, 51, 52, 54, 39, 63, 84, 56, 49, 53, 58, 64, 37, 73, 32,
+    57, 69, 62, 66, 68, 78, 72, 71, 86, 95, 75, 61, 77, 59, 80, 76,
+    74, 87, 82, 83, 81, 89, 70, 91, 85, 67, 90, 92, 93, 94, 88, 102,
+    79, 106, 98, 99, 97, 100, 2, 103, 96, 105, 101, 107, 110, 109, 104, 114,
+    112, 111, 118, 127, 113, 117, 120, 116, 121, 123, 115, 122, 119, 124, 129, 128,
+    146, 142, 139, 126, 130, 136, 133, 131, 140, 132, 148, 137, 143, 141, 125, 134,
+    135, 145, 138, 147, 144
   ],
   11: [
-    3, 2, 1, 5, 4, 8, 17, 7, 13, 15, 11, 6, 9, 0, 12, 14,
-    36, 18, 21, 19, 20, 37, 22, 10, 38, 25, 23, 16, 26, 28, 31, 29,
-    30, 33, 34, 49, 24, 45, 32, 66, 27, 42, 39, 56, 48, 44, 35, 43,
-    40, 47, 53, 51, 46, 57, 54, 55, 62, 71, 74, 59, 58, 60, 65, 63,
-    41, 76, 79, 72, 67, 61, 50, 70, 64, 73, 69, 81, 68, 77, 75, 78,
-    80, 52, 83, 82, 84, 88, 86, 87, 90, 94, 93, 89, 92, 85, 91, 96,
-    102, 98, 95, 99, 97, 101, 100, 103, 104, 105, 106, 107, 108, 109, 120, 110,
-    111, 117, 123, 114, 115, 113, 116, 112, 131, 122, 132, 118, 119, 124, 121, 133,
-    126, 129, 127, 130, 135, 125, 134, 128, 136, 138, 137
+    0, 4, 5, 8, 11, 6, 36, 15, 9, 10, 21, 17, 38, 22, 14, 16,
+    13, 12, 24, 18, 56, 27, 3, 28, 42, 26, 25, 20, 63, 31, 2, 138,
+    47, 59, 23, 37, 34, 65, 128, 48, 45, 39, 43, 121, 54, 35, 33, 49,
+    123, 51, 52, 40, 19, 58, 118, 57, 41, 30, 112, 46, 69, 68, 53, 73,
+    71, 64, 29, 32, 77, 80, 66, 90, 75, 72, 67, 88, 74, 78, 82, 70,
+    83, 50, 61, 85, 91, 76, 81, 89, 87, 93, 92, 86, 79, 98, 94, 99,
+    103, 109, 131, 106, 84, 101, 97, 95, 102, 105, 100, 107, 104, 108, 62, 110,
+    1, 115, 96, 113, 117, 7, 44, 111, 60, 124, 119, 126, 141, 127, 125, 122,
+    133, 114, 130, 139, 132, 55, 148, 135, 134, 140, 142, 144, 116, 137, 136, 143,
+    147, 145, 146, 120, 129
   ]
 };
 
@@ -403,65 +407,25 @@ function filmKey(kind, title) {
   return kind + ':' + title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '');
 }
 
-function recentFilmRow(item, preview) {
-  if (!/^https:\/\//i.test(item.href ?? '') || !/^https:\/\//i.test(item.image ?? '')) return null;
-
-  const row = document.createElement('tr');
-  row.dataset.kind = item.kind;
-  row.dataset.recentOnly = '';
-  const titleCell = row.insertCell();
-  const link = document.createElement(preview ? 'div' : 'a');
-  link.className = preview ? 'title-cell' : 'title-cell title-link';
-  if (!preview) {
-    link.href = item.href;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-  }
-  const artwork = document.createElement('span');
-  artwork.className = 'artwork-link';
-  const image = document.createElement('img');
-  image.className = 'cover';
-  image.alt = '';
-  image.width = 46;
-  image.height = 62;
-  image.src = item.image;
-  artwork.append(image);
-  initArtwork(image);
-
-  const label = document.createElement('div');
-  label.className = 'title-text';
-  const title = document.createElement('span');
-  title.className = 'title-name';
-  title.textContent = item.title;
-  const detail = document.createElement('small');
-  detail.textContent = item.kind === 'tv' ? 'TV series' : 'Movie';
-  label.append(title, detail);
-  link.append(artwork, label);
-  titleCell.append(link);
-  row.insertCell().className = 'count';
-  return row;
-}
-
-function rankRecentFilms(table, titles, preview) {
+function rankRecentFilms(table, titles) {
   const body = table.tBodies[0];
   const existing = Array.from(body.rows);
-  const catalog = new Map(existing.slice().reverse().map(row => [
+  const leading = existing.slice(0, 12);
+  const remainder = existing.slice(leading.length);
+  const catalog = new Map(remainder.slice().reverse().map(row => [
     filmKey(row.dataset.kind, row.querySelector('.title-name').textContent), row
   ]));
   const ranked = new Set();
   for (const item of titles) {
     if (typeof item.title !== 'string' || !['tv', 'movies'].includes(item.kind)) continue;
     const key = filmKey(item.kind, item.title);
-    const row = catalog.get(key) ?? recentFilmRow(item, preview);
-    if (!row) continue;
-    catalog.set(key, row);
-    ranked.add(row);
+    const row = catalog.get(key);
+    if (row) ranked.add(row);
   }
   if (!ranked.size) return;
 
-  const baseline = existing.filter(row => !ranked.has(row) && !row.hasAttribute('data-recent-only'));
-  const order = [...ranked, ...baseline];
-  if (preview) order.length = Math.min(order.length, 3);
+  const baseline = remainder.filter(row => !ranked.has(row));
+  const order = [...leading, ...ranked, ...baseline];
   const counts = existing.map(row => Number(row.querySelector('.count').textContent.replace(/[^0-9]/g, '')))
     .sort((a, b) => b - a);
   const format = new Intl.NumberFormat('en');
@@ -476,7 +440,7 @@ function rankRecentFilms(table, titles, preview) {
 
 async function startCharts() {
   const chart = document.querySelector('#category-chart');
-  const film = document.querySelector('table[data-category="Film & TV"]');
+  const film = chart?.dataset.category === 'Film & TV' ? chart : null;
   const initialScroll = window.scrollY;
   if (film && location.protocol !== 'file:') {
     const controls = Array.from(document.querySelectorAll('.chart-controls select'), control => [control, control.value]);
@@ -486,7 +450,7 @@ async function startCharts() {
         const { titles } = await response.json();
         if (Array.isArray(titles) && Math.abs(window.scrollY - initialScroll) < scrollTolerance &&
             controls.every(([control, value]) => control.value === value)) {
-          rankRecentFilms(film, titles, !chart);
+          rankRecentFilms(film, titles);
         }
       }
     } catch {
