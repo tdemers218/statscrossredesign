@@ -187,6 +187,7 @@ function initChart(table, entryScroll) {
   let tracked = new Set();
   let revealed = false;
   let remembered = false;
+  let tapped = false;
   let timer;
   const loadingStartedAt = performance.now();
   let scrollOrigin = window.scrollY;
@@ -294,7 +295,7 @@ function initChart(table, entryScroll) {
 
   function applyControls() {
     clearTimeout(timer);
-    tracked.clear();
+    remembered = tapped;
     items = defaultOrder.slice();
     const mode = sort.value;
     if (mode.startsWith('title')) {
@@ -310,6 +311,7 @@ function initChart(table, entryScroll) {
 
   function prioritizeTap(event) {
     if (!event.target.closest('.title-link')) return;
+    tapped = true;
     remembered = true;
     clearTimeout(timer);
     if (!revealed) schedule();
