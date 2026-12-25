@@ -149,6 +149,50 @@ function redistribute(order, priority, gap, scrollDepth) {
   return { result, tracked };
 }
 
+function spaceMusicTitles(original, collator, windowRows) {
+  const order = original.slice();
+  const alphabet = new Map(original.slice()
+    .sort((a, b) => collator.compare(a.title, b.title))
+    .map((item, index) => [item, index]));
+  const popularity = new Map(original.map((item, index) => [item, index]));
+  const maxMove = 6;
+
+  function conflicts(item, position, otherPosition) {
+    const start = Math.max(0, position - windowRows + 1);
+    const end = Math.min(order.length, position + windowRows);
+    let count = 0;
+    for (let index = start; index < end; index++) {
+      if (index !== position && index !== otherPosition &&
+          Math.abs(alphabet.get(item) - alphabet.get(order[index])) < windowRows) count++;
+    }
+    return count;
+  }
+
+  for (let pass = 0; pass < 2; pass++) {
+    for (let index = 3; index < order.length; index++) {
+      const item = order[index];
+      const start = Math.max(3, popularity.get(item) - maxMove);
+      const end = Math.min(order.length - 1, popularity.get(item) + maxMove);
+      let best = index;
+      let improvement = 0;
+      for (let otherIndex = start; otherIndex <= end; otherIndex++) {
+        const other = order[otherIndex];
+        if (otherIndex === index || Math.abs(popularity.get(other) - index) > maxMove) continue;
+        const before = conflicts(item, index, otherIndex) + conflicts(other, otherIndex, index);
+        const after = conflicts(other, index, otherIndex) + conflicts(item, otherIndex, index);
+        const gain = before - after;
+        if (gain > improvement || (gain === improvement && gain > 0 &&
+            Math.abs(otherIndex - index) < Math.abs(best - index))) {
+          best = otherIndex;
+          improvement = gain;
+        }
+      }
+      if (best !== index) [order[index], order[best]] = [order[best], order[index]];
+    }
+  }
+  return order;
+}
+
 function candidateCountAtLeast(minimum) {
   let count = Math.ceil(minimum / 9) * 9;
   while (count % 100 === 0 ||
@@ -182,8 +226,10 @@ function initChart(table, entryScroll) {
     return { row, title, detail, value, count: Number(label.replace(/[^0-9]/g, '')) };
   });
 
-  let defaultOrder = original;
-  let items = original;
+  // Music rows have a 46px cover and 18px of vertical cell padding.
+  const windowRows = Math.ceil((window.visualViewport?.height ?? window.innerHeight) / 64) + 1;
+  let defaultOrder = category === 'Music' ? spaceMusicTitles(original, collator, windowRows) : original;
+  let items = defaultOrder;
   let tracked = new Set();
   let revealed = false;
   let remembered = false;
