@@ -240,7 +240,7 @@ function initChart(table, entryScroll) {
   let remembered = false;
   let tapped = false;
   let timer;
-  const loadingStartedAt = performance.now();
+  let loadingStartedAt;
   let scrollOrigin = window.scrollY;
   const revealScrollThreshold = Math.min(280, Math.max(180, Math.round(window.innerHeight * 0.33)));
   const revealScrollY = entryScroll + revealScrollThreshold;
@@ -341,6 +341,7 @@ function initChart(table, entryScroll) {
     if (document.hidden || returnFrame !== undefined) return;
     if (!revealed && !revealArmed) return;
     if (revealed && (remembered || !tracked.size)) return;
+    if (!revealed) loadingStartedAt ??= performance.now();
     timer = setTimeout(revealed ? rememberChoice : reveal, revealed ? pauseToRemember : pauseToReveal);
   }
 
@@ -398,7 +399,7 @@ function initChart(table, entryScroll) {
   dots.className = 'loading-dots';
   dots.setAttribute('aria-hidden', 'true');
   dots.textContent = '...';
-  status.replaceChildren('Updating counts', dots);
+  status.replaceChildren('Updating streaming stats', dots);
   status.hidden = false;
   applyControls();
 }
