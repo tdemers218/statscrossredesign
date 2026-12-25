@@ -209,6 +209,11 @@ function candidateCountAtLeast(minimum) {
 function initChart(table, entryScroll) {
   const body = table.tBodies[0];
   const bar = document.querySelector('.chart-bar');
+  const updateHeaderOffset = () => {
+    table.style.setProperty('--chart-bar-height', bar.getBoundingClientRect().height + 'px');
+  };
+  updateHeaderOffset();
+  new ResizeObserver(updateHeaderOffset).observe(bar);
   const sort = document.querySelector('#chart-sort');
   const status = document.querySelector('#chart-status');
   const category = document.querySelector('main h1').textContent;
@@ -255,7 +260,7 @@ function initChart(table, entryScroll) {
   function viewport() {
     const visual = window.visualViewport;
     const offset = visual?.offsetTop ?? 0;
-    const top = Math.max(offset, bar.getBoundingClientRect().bottom);
+    const top = Math.max(offset, table.tHead.getBoundingClientRect().bottom);
     const bottom = Math.min(
       offset + (visual?.height ?? window.innerHeight),
       notice && !notice.hidden ? notice.getBoundingClientRect().top : Infinity

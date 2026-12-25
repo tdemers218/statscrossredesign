@@ -230,6 +230,11 @@ th:last-child, td:last-child { text-align: right; white-space: nowrap; }
   background: var(--surface);
   border-bottom: 1px solid var(--edge);
 }
+.detail thead {
+  position: sticky;
+  top: var(--chart-bar-height, 61px);
+  z-index: 1;
+}
 .count-value, .count-placeholder { display: inline-block; }
 .count-placeholder { display: none; }
 .counts-pending .count-value { visibility: hidden; }
