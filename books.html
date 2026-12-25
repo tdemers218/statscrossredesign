@@ -23,6 +23,9 @@
   <ul class="platforms" aria-label="Platforms shown"><li><img src="assets/kindle.png" alt="" width="22" height="22">Kindle</li><li><img src="assets/audible.png" alt="" width="22" height="22">Audible</li><li><img src="assets/apple-books.png" alt="" width="22" height="22">Apple Books</li><li><img src="assets/libby.png" alt="" width="22" height="22">Libby</li></ul>
 </div>
 <section class="panel detail books" aria-label="Books tracker">
+  <table id="category-chart" data-category="Books" aria-label="Books sample chart">
+  <thead>
+    <tr><td class="chart-toolbar-cell" colspan="2">
   <div class="chart-bar">
     <div class="chart-controls">
       <label class="chart-control"><span>Sort</span><span class="chart-select">
@@ -37,8 +40,8 @@
     </div>
     <p class="chart-status" id="chart-status" role="status" hidden></p>
   </div>
-  <table id="category-chart" data-category="Books" aria-label="Books sample chart">
-  <thead><tr><th scope="col">Title</th><th scope="col">Readers &amp; listeners</th></tr></thead>
+    </td></tr>
+    <tr><th scope="col">Title</th><th scope="col">Readers &amp; listeners</th></tr></thead>
   <tbody>
     <tr data-kind=""><td><a class="title-cell title-link" href="https://openlibrary.org/works/OL82563W" target="_blank" rel="noopener noreferrer"><span class="artwork-link"><img class="cover" src="https://covers.openlibrary.org/b/id/15155833-S.jpg?default=false" alt="" width="46" height="62" loading="lazy" decoding="async"></span><div class="title-text"><span class="title-name">Harry Potter and the Philosopher&#x27;s Stone</span><small>J. K. Rowling</small></div></a></td><td class="count">12,784</td></tr>
     <tr data-kind=""><td><a class="title-cell title-link" href="https://openlibrary.org/isbn/9780439023481" target="_blank" rel="noopener noreferrer"><span class="artwork-link"><img class="cover" src="https://covers.openlibrary.org/b/isbn/9780439023481-S.jpg?default=false" alt="" width="46" height="62" loading="lazy"></span><div class="title-text"><span class="title-name">The Hunger Games</span><small>Suzanne Collins</small></div></a></td><td class="count">9,584</td></tr>

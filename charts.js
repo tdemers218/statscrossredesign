@@ -273,12 +273,6 @@ function enhanceSort(select) {
 
 function initChart(table, entryScroll) {
   const body = table.tBodies[0];
-  const bar = document.querySelector('.chart-bar');
-  const updateHeaderOffset = () => {
-    table.style.setProperty('--chart-bar-height', bar.getBoundingClientRect().height + 'px');
-  };
-  updateHeaderOffset();
-  new ResizeObserver(updateHeaderOffset).observe(bar);
   const sort = document.querySelector('#chart-sort');
   enhanceSort(sort);
   const status = document.querySelector('#chart-status');
@@ -302,7 +296,7 @@ function initChart(table, entryScroll) {
   });
 
   // Music rows have a 46px cover and 18px of vertical cell padding.
-  const listHeight = (window.visualViewport?.height ?? window.innerHeight) - bar.getBoundingClientRect().height;
+  const listHeight = (window.visualViewport?.height ?? window.innerHeight) - table.tHead.getBoundingClientRect().height;
   const windowRows = Math.ceil(listHeight / 64) + 1;
   let defaultOrder = category === 'Music' ? spaceMusicTitles(original, collator, windowRows) : original;
   let items = defaultOrder;

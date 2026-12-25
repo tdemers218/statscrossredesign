@@ -283,17 +283,17 @@ th:last-child, td:last-child { text-align: right; white-space: nowrap; }
 .cover-placeholder img { display: block; }
 .cover-placeholder:has(.is-pending) img { opacity: 0; }
 .detail.panel { overflow: clip; overflow-anchor: none; }
-.detail .chart-bar {
+.detail thead {
   position: sticky;
   top: 0;
   z-index: 1;
-  background: var(--surface);
-  border-bottom: 1px solid var(--edge);
 }
-.detail thead {
-  position: sticky;
-  top: var(--chart-bar-height, 61px);
-  z-index: 1;
+.detail .chart-toolbar-cell {
+  padding: 0;
+  border-top: 0;
+  background: var(--surface);
+  text-align: start;
+  white-space: normal;
 }
 .count-value, .count-placeholder { display: inline-block; }
 .count-placeholder { display: none; }

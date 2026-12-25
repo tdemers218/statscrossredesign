@@ -23,6 +23,9 @@
   <ul class="platforms" aria-label="Platforms shown"><li><img src="assets/spotify.png" alt="" width="22" height="22">Spotify</li><li><img src="assets/apple-music.png" alt="" width="22" height="22">Apple Music</li><li><img src="assets/deezer.png" alt="" width="22" height="22">Deezer</li></ul>
 </div>
 <section class="panel detail music" aria-label="Music tracker">
+  <table id="category-chart" data-category="Music" aria-label="Music sample chart">
+  <thead>
+    <tr><td class="chart-toolbar-cell" colspan="2">
   <div class="chart-bar">
     <div class="chart-controls">
       <label class="chart-control"><span>Sort</span><span class="chart-select">
@@ -37,8 +40,8 @@
     </div>
     <p class="chart-status" id="chart-status" role="status" hidden></p>
   </div>
-  <table id="category-chart" data-category="Music" aria-label="Music sample chart">
-  <thead><tr><th scope="col">Title</th><th scope="col">Listeners</th></tr></thead>
+    </td></tr>
+    <tr><th scope="col">Title</th><th scope="col">Listeners</th></tr></thead>
   <tbody>
     <tr data-kind="">
       <td><a class="title-cell title-link" href="https://open.spotify.com/search/How%20Soon%20Is%20Now%3F%20The%20Smiths" target="_blank" rel="noopener noreferrer"><span class="artwork-link"><img class="cover" src="assets/soon.jpg" alt="" width="46" height="62"></span><div class="title-text"><span class="title-name">How Soon Is Now?</span><small>The Smiths</small></div></a></td>
