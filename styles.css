@@ -168,6 +168,63 @@ h2 { font-size: 1.25rem; letter-spacing: -.025em; }
   cursor: pointer;
 }
 .chart-select select:focus-visible { outline: none; }
+.chart-control[hidden] { display: none; }
+.chart-sort-trigger {
+  min-height: 40px;
+  max-width: 100%;
+  padding: 0 11px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--page);
+  color: var(--ink);
+  font: inherit;
+  font-size: .8125rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.chart-sort-trigger::after {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-inline-start: 9px;
+  border: solid var(--muted);
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.chart-sort-menu {
+  position: fixed;
+  inset: auto;
+  width: min(220px, calc(100vw - 24px));
+  margin: 0;
+  padding: 4px;
+  overflow: auto;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 5px 16px #20282d22;
+  color: var(--ink);
+}
+.chart-sort-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: .875rem;
+  text-align: start;
+  cursor: pointer;
+}
+.chart-sort-option:focus-visible { outline-offset: -2px; }
+.chart-sort-option[aria-pressed="true"] { background: var(--tint); color: var(--accent); font-weight: 650; }
+.chart-sort-option[aria-pressed="true"]::after { content: '✓'; }
+
 @media (max-width: 480px) {
   .chart-select select { max-inline-size: clamp(84px, 35vw, 132px); }
 }
@@ -385,7 +442,9 @@ main { padding-block-end: max(76px, calc(env(safe-area-inset-bottom, 0px) + 64px
   :where(html:not([data-touch-input])) .back:hover { background: var(--tint); color: var(--accent); }
   :where(html:not([data-touch-input])) .chart-card:hover { border-color: var(--accent); }
   :where(html:not([data-touch-input])) .chart-card:hover .category-heading { background: var(--tint); }
-  :where(html:not([data-touch-input])) .chart-control:hover { background: var(--tint); }
+  :where(html:not([data-touch-input])) .chart-control:hover,
+  :where(html:not([data-touch-input])) .chart-sort-trigger:hover,
+  :where(html:not([data-touch-input])) .chart-sort-option:hover { background: var(--tint); }
   :where(html:not([data-touch-input])) .cookie-banner button:hover { filter: brightness(.93); }
   :where(html:not([data-touch-input])) .back-to-top:hover { background: var(--tint); }
   :where(html:not([data-touch-input])) .title-link:hover .title-name { text-decoration: underline; text-underline-offset: 3px; }

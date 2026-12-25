@@ -206,6 +206,67 @@ function candidateCountAtLeast(minimum) {
   return count;
 }
 
+function enhanceSort(select) {
+  if (typeof HTMLElement.prototype.showPopover !== 'function') return;
+  const control = select.closest('.chart-control');
+  const trigger = document.createElement('button');
+  trigger.type = 'button';
+  trigger.className = 'chart-sort-trigger';
+  trigger.setAttribute('aria-controls', 'chart-sort-menu');
+  trigger.setAttribute('aria-expanded', 'false');
+
+  const menu = document.createElement('div');
+  menu.id = 'chart-sort-menu';
+  menu.className = 'chart-sort-menu';
+  menu.setAttribute('popover', 'auto');
+  menu.setAttribute('role', 'group');
+  menu.setAttribute('aria-label', 'Sort by');
+
+  const options = Array.from(select.options, option => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'chart-sort-option';
+    button.textContent = option.textContent;
+    button.addEventListener('click', () => {
+      if (select.value !== option.value) {
+        select.value = option.value;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      menu.hidePopover();
+      trigger.focus({ preventScroll: true });
+    });
+    menu.append(button);
+    return button;
+  });
+
+  function updateSelection() {
+    trigger.textContent = 'Sort by · ' + select.options[select.selectedIndex].textContent;
+    options.forEach((button, index) => {
+      button.setAttribute('aria-pressed', String(index === select.selectedIndex));
+    });
+  }
+
+  trigger.addEventListener('click', () => {
+    if (menu.matches(':popover-open')) {
+      menu.hidePopover();
+      return;
+    }
+    const anchor = trigger.getBoundingClientRect();
+    menu.style.insetInlineStart = Math.max(12, Math.min(anchor.left, window.innerWidth - 232)) + 'px';
+    menu.style.top = anchor.bottom + 6 + 'px';
+    menu.style.maxHeight = Math.max(80, window.innerHeight - anchor.bottom - 18) + 'px';
+    menu.showPopover();
+    options[select.selectedIndex]?.focus({ preventScroll: true });
+  });
+  menu.addEventListener('toggle', event => {
+    trigger.setAttribute('aria-expanded', String(event.newState === 'open'));
+  });
+  select.addEventListener('change', updateSelection);
+  updateSelection();
+  control.before(trigger, menu);
+  control.hidden = true;
+}
+
 function initChart(table, entryScroll) {
   const body = table.tBodies[0];
   const bar = document.querySelector('.chart-bar');
@@ -215,6 +276,7 @@ function initChart(table, entryScroll) {
   updateHeaderOffset();
   new ResizeObserver(updateHeaderOffset).observe(bar);
   const sort = document.querySelector('#chart-sort');
+  enhanceSort(sort);
   const status = document.querySelector('#chart-status');
   const category = document.querySelector('main h1').textContent;
   const collator = new Intl.Collator(category === 'Music' ? 'en' : undefined, { sensitivity: 'base', numeric: true });
