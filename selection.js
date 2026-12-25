@@ -129,16 +129,20 @@ if (brand) {
     peek.className = 'selection-peek';
     peek.setAttribute('role', 'status');
     const title = document.createElement('strong');
+    title.className = 'selection-peek-title';
     title.textContent = currentChoice.title;
     peek.append(title);
     if (currentChoice.detail) {
       const detail = document.createElement('small');
+      detail.className = 'selection-peek-detail';
       detail.textContent = currentChoice.detail;
       peek.append(detail);
     }
 
     const deliveryNote = document.createElement('small');
+    deliveryNote.className = 'selection-peek-delivery';
     const sent = deliveryState === 'sent' || readSession(deliveredKey) === choiceFingerprint(currentChoice);
+    deliveryNote.dataset.state = sent ? 'sent' : deliveryState === 'failed' ? 'failed' : 'pending';
     deliveryNote.textContent = sent ? 'Sent to Inject' :
       deliveryState === 'failed' ? 'Inject delivery failed' : 'Inject delivery pending';
     peek.append(deliveryNote);
