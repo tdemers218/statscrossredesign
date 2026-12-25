@@ -253,8 +253,12 @@ function enhanceSort(select) {
     }
     const anchor = trigger.getBoundingClientRect();
     menu.style.insetInlineStart = Math.max(12, Math.min(anchor.left, window.innerWidth - 232)) + 'px';
-    menu.style.top = anchor.bottom + 6 + 'px';
-    menu.style.maxHeight = Math.max(80, window.innerHeight - anchor.bottom - 18) + 'px';
+    const spaceBelow = window.innerHeight - anchor.bottom - 18;
+    const spaceAbove = anchor.top - 18;
+    const openAbove = spaceBelow < 230 && spaceAbove > spaceBelow;
+    menu.style.top = openAbove ? 'auto' : anchor.bottom + 6 + 'px';
+    menu.style.bottom = openAbove ? window.innerHeight - anchor.top + 6 + 'px' : 'auto';
+    menu.style.maxHeight = Math.max(0, openAbove ? spaceAbove : spaceBelow) + 'px';
     menu.showPopover();
     options[select.selectedIndex]?.focus({ preventScroll: true });
   });
