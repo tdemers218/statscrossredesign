@@ -1,5 +1,6 @@
 const choiceKey = 'statscross-choice';
 const injectKey = 'statscross-inject-id';
+const deliveredKey = 'statscross-inject-delivered';
 
 function readSession(key) {
   try {
@@ -28,6 +29,8 @@ try {
 let injectId = readSession(injectKey);
 let connecting = false;
 let delivery = Promise.resolve();
+let queuedChoice;
+let deliveryState;
 
 async function injectRequest(id, value) {
   const response = await fetch('/api/inject', {
@@ -36,21 +39,55 @@ async function injectRequest(id, value) {
     body: JSON.stringify({ id, value }),
     keepalive: true
   });
-  if (!response.ok) throw new Error('Inject request failed.');
+  if (!response.ok) {
+    const error = new Error('Inject request failed.');
+    error.retryable = response.status >= 500 || response.status === 429;
+    throw error;
+  }
+}
+
+function choiceFingerprint(choice) {
+  return JSON.stringify(choice);
+}
+
+function markDelivered(choice) {
+  if (!choice || choice !== currentChoice) return;
+  const fingerprint = choiceFingerprint(choice);
+  const storedChoice = readSession(choiceKey);
+  if (storedChoice === null || storedChoice === fingerprint) writeSession(deliveredKey, fingerprint);
+  deliveryState = 'sent';
 }
 
 function sendChoice(choice) {
-  if (connecting || !choice?.title) return;
-  const id = injectId ?? undefined;
-  delivery = delivery
-    .then(() => injectRequest(id, choice.title))
-    .catch(() => {});
+  if (connecting || !choice?.title || queuedChoice === choice ||
+      readSession(deliveredKey) === choiceFingerprint(choice)) return;
+  queuedChoice = choice;
+  deliveryState = 'pending';
+  delivery = delivery.then(async () => {
+    if (choice !== currentChoice || connecting) return;
+    const id = injectId ?? undefined;
+    try {
+      try {
+        await injectRequest(id, choice.title);
+      } catch (error) {
+        if (error.retryable === false) throw error;
+        await new Promise(resolve => setTimeout(resolve, 900));
+        if (choice !== currentChoice || connecting) return;
+        await injectRequest(id, choice.title);
+      }
+      markDelivered(choice);
+    } catch {
+      if (choice === currentChoice) deliveryState = 'failed';
+    }
+  }).finally(() => {
+    if (queuedChoice === choice) queuedChoice = undefined;
+  });
 }
 
 function saveStatsCrossChoice(choice) {
-  currentChoice = choice;
-  writeSession(choiceKey, JSON.stringify(choice));
-  sendChoice(choice);
+  currentChoice = { ...choice, savedAt: Date.now() };
+  writeSession(choiceKey, choiceFingerprint(currentChoice));
+  sendChoice(currentChoice);
 }
 
 function saveTappedTitle(event) {
@@ -100,6 +137,12 @@ if (brand) {
       peek.append(detail);
     }
 
+    const deliveryNote = document.createElement('small');
+    const sent = deliveryState === 'sent' || readSession(deliveredKey) === choiceFingerprint(currentChoice);
+    deliveryNote.textContent = sent ? 'Sent to Inject' :
+      deliveryState === 'failed' ? 'Inject delivery failed' : 'Inject delivery pending';
+    peek.append(deliveryNote);
+
     brand.after(peek);
     peekTimer = setTimeout(hidePeek, 4000);
   });
@@ -114,7 +157,10 @@ if (brand) {
 
 async function connectFromPath() {
   const path = location.pathname.match(/^\/i\/([^/]+)\/?$/i);
-  if (!path) return;
+  if (!path) {
+    sendChoice(currentChoice);
+    return;
+  }
 
   history.replaceState(history.state, '', '/' + location.search + location.hash);
   connecting = true;
@@ -132,14 +178,27 @@ async function connectFromPath() {
     await injectRequest(id, savedChoice?.title);
     injectId = id;
     writeSession(injectKey, id);
+    markDelivered(savedChoice);
     message.textContent = 'Inject connected.';
     setTimeout(() => message.remove(), 2500);
   } catch {
     message.textContent = 'Could not connect to Inject. Check the short ID and try again.';
   } finally {
     connecting = false;
-    if (currentChoice !== savedChoice) sendChoice(currentChoice);
+    sendChoice(currentChoice);
   }
 }
 
 connectFromPath();
+window.addEventListener('online', () => sendChoice(currentChoice));
+window.addEventListener('pageshow', event => {
+  if (event.persisted) {
+    try {
+      currentChoice = JSON.parse(readSession(choiceKey));
+      deliveryState = undefined;
+    } catch {
+      return;
+    }
+    sendChoice(currentChoice);
+  }
+});
