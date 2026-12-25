@@ -399,7 +399,7 @@ function initChart(table, entryScroll) {
   dots.className = 'loading-dots';
   dots.setAttribute('aria-hidden', 'true');
   dots.textContent = '...';
-  status.replaceChildren('Updating streaming stats', dots);
+  status.replaceChildren('Updating stats', dots);
   status.hidden = false;
   applyControls();
 }

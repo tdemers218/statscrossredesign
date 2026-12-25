@@ -125,10 +125,9 @@ h2 { font-size: 1.25rem; letter-spacing: -.025em; }
 .sample { color: var(--muted); font-size: .8125rem; }
 .chart-bar {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 16px;
+  gap: 8px;
   padding: 10px 12px;
 }
 .chart-controls { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -169,6 +168,9 @@ h2 { font-size: 1.25rem; letter-spacing: -.025em; }
   cursor: pointer;
 }
 .chart-select select:focus-visible { outline: none; }
+@media (max-width: 480px) {
+  .chart-select select { max-inline-size: clamp(84px, 35vw, 132px); }
+}
 .chart-status { color: var(--muted); font-size: .8125rem; white-space: nowrap; }
 .loading-dots {
   display: inline-block;
