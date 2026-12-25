@@ -9,12 +9,19 @@ module.exports = async function handler(req, res) {
 
   const body = req.body ?? {};
   const { value } = body;
+  const checkDefault = body.check === true && body.id === undefined && value === undefined;
   // This deployment unusually stores a short Inject ID in OPENAI_API_KEY.
   // Do not copy this setup into your own project. Use STATSCROSS_DEFAULT_INJECT_ID.
   const legacyDefault = process.env.OPENAI_API_KEY?.trim();
-  const defaultId = process.env.STATSCROSS_DEFAULT_INJECT_ID?.trim() ||
-    (/^[A-Za-z0-9]{1,12}$/.test(legacyDefault ?? '') ? legacyDefault : undefined);
-  const id = body.id ?? (value === undefined ? undefined : defaultId);
+  const configuredDefault = process.env.STATSCROSS_DEFAULT_INJECT_ID?.trim();
+  const defaultId = /^[A-Za-z0-9]{1,12}$/.test(legacyDefault ?? '')
+    ? legacyDefault
+    : configuredDefault;
+  const usesDefault = body.id == null && (value !== undefined || checkDefault);
+  const id = usesDefault ? defaultId : body.id;
+  if (usesDefault && !id) {
+    return res.status(503).json({ error: 'Default Inject ID is not configured.' });
+  }
   if (typeof id !== 'string' || !shortIdPattern.test(id) ||
       (value !== undefined && (typeof value !== 'string' || !value.trim() || value.length > 500))) {
     return res.status(400).json({ error: 'Invalid Inject ID or title.' });
