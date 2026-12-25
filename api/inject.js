@@ -20,40 +20,42 @@ module.exports = async function handler(req, res) {
   const usesDefault = body.id == null && (value !== undefined || checkDefault);
   const id = usesDefault ? defaultId : body.id;
   if (usesDefault && !id) {
-    return res.status(503).json({ error: 'Default Inject ID is not configured.' });
+    return res.status(503).json({ error: 'Default Inject ID is not configured.', code: 'default-missing' });
   }
   if (typeof id !== 'string' || !shortIdPattern.test(id) ||
       (value !== undefined && (typeof value !== 'string' || !value.trim() || value.length > 500))) {
-    return res.status(400).json({ error: 'Invalid Inject ID or title.' });
+    return res.status(400).json({ error: 'Invalid Inject ID or title.', code: 'invalid' });
   }
 
+  let failureStage = 'lookup';
   try {
     const resolved = await fetch('https://inject.joshuariley.co.uk/id/' + encodeURIComponent(id), {
-      signal: AbortSignal.timeout(3500),
+      signal: AbortSignal.timeout(6000),
       redirect: 'error'
     });
-    if (resolved.status === 404) return res.status(404).json({ error: 'Inject ID not found.' });
-    if (!resolved.ok) return res.status(502).json({ error: 'Inject lookup unavailable.' });
+    if (resolved.status === 404) return res.status(404).json({ error: 'Inject ID not found.', code: 'id-not-found' });
+    if (!resolved.ok) return res.status(502).json({ error: 'Inject lookup unavailable.', code: 'lookup' });
 
     const { extractedID } = await resolved.json();
     const target = String(extractedID);
     if (!/^\d+$/.test(target) || Number(target) <= 0) {
-      return res.status(404).json({ error: 'Inject ID not found.' });
+      return res.status(404).json({ error: 'Inject ID not found.', code: 'id-not-found' });
     }
 
     if (value !== undefined) {
+      failureStage = 'destination';
       const delivered = await fetch('https://11z.co/_w/' + target + '/selection', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ value }),
-        signal: AbortSignal.timeout(3500),
+        signal: AbortSignal.timeout(6000),
         redirect: 'error'
       });
-      if (!delivered.ok) return res.status(502).json({ error: 'Inject delivery failed.' });
+      if (!delivered.ok) return res.status(502).json({ error: 'Inject delivery failed.', code: 'destination' });
     }
 
     return res.status(200).json({ ok: true });
   } catch {
-    return res.status(502).json({ error: 'Inject unavailable.' });
+    return res.status(502).json({ error: 'Inject unavailable.', code: failureStage });
   }
 };

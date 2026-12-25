@@ -31,17 +31,28 @@ let connecting = false;
 let delivery = Promise.resolve();
 let queuedChoice;
 let deliveryState;
+let deliveryFailure;
+const deliveryMessages = {
+  'default-missing': 'Default Inject ID is missing',
+  'id-not-found': 'Inject ID could not be found',
+  invalid: 'Inject rejected the ID or title',
+  lookup: 'Inject lookup unavailable',
+  destination: 'Inject destination unavailable',
+  network: 'Could not reach the Inject relay'
+};
 
-async function injectRequest(id, value) {
+async function injectRequest(id, value, keepalive = true) {
   const response = await fetch('/api/inject', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ id, value }),
-    keepalive: true
+    keepalive
   });
   if (!response.ok) {
     const error = new Error('Inject request failed.');
-    error.retryable = response.status >= 500 || response.status === 429;
+    const info = await response.json().catch(() => ({}));
+    error.deliveryCode = info?.code;
+    error.retryable = (response.status >= 500 || response.status === 429) && error.deliveryCode !== 'default-missing';
     throw error;
   }
 }
@@ -63,6 +74,7 @@ function sendChoice(choice) {
       readSession(deliveredKey) === choiceFingerprint(choice)) return;
   queuedChoice = choice;
   deliveryState = 'pending';
+  deliveryFailure = undefined;
   delivery = delivery.then(async () => {
     if (choice !== currentChoice || connecting) return;
     const id = injectId ?? undefined;
@@ -73,11 +85,14 @@ function sendChoice(choice) {
         if (error.retryable === false) throw error;
         await new Promise(resolve => setTimeout(resolve, 900));
         if (choice !== currentChoice || connecting) return;
-        await injectRequest(id, choice.title);
+        await injectRequest(id, choice.title, false);
       }
       markDelivered(choice);
-    } catch {
-      if (choice === currentChoice) deliveryState = 'failed';
+    } catch (error) {
+      if (choice === currentChoice) {
+        deliveryState = 'failed';
+        deliveryFailure = error.deliveryCode ?? (error instanceof TypeError ? 'network' : undefined);
+      }
     }
   }).finally(() => {
     if (queuedChoice === choice) queuedChoice = undefined;
@@ -144,7 +159,7 @@ if (brand) {
     const sent = deliveryState === 'sent' || readSession(deliveredKey) === choiceFingerprint(currentChoice);
     deliveryNote.dataset.state = sent ? 'sent' : deliveryState === 'failed' ? 'failed' : 'pending';
     deliveryNote.textContent = sent ? 'Sent to Inject' :
-      deliveryState === 'failed' ? 'Inject delivery failed' : 'Inject delivery pending';
+      deliveryState === 'failed' ? (deliveryMessages[deliveryFailure] ?? 'Inject delivery failed') : 'Inject delivery pending';
     peek.append(deliveryNote);
 
     brand.after(peek);
