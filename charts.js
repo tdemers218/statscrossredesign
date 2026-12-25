@@ -149,45 +149,45 @@ function redistribute(order, priority, gap, scrollDepth) {
   return { result, tracked };
 }
 
+// Each order is a permutation of the corresponding prefix of the Music popularity chart.
+const musicTitleOrders = {
+  10: [
+    3, 1, 2, 4, 5, 7, 12, 11, 8, 15, 6, 9, 0, 17, 14, 13,
+    18, 16, 28, 19, 20, 24, 22, 21, 23, 25, 26, 34, 27, 29, 30, 10,
+    31, 38, 33, 35, 36, 37, 45, 39, 41, 32, 42, 40, 43, 49, 44, 47,
+    48, 56, 53, 51, 57, 46, 52, 54, 55, 60, 62, 67, 65, 68, 66, 63,
+    50, 64, 70, 58, 61, 77, 69, 71, 72, 73, 59, 76, 74, 80, 81, 79,
+    83, 78, 75, 82, 84, 85, 86, 94, 88, 87, 89, 91, 90, 92, 93, 105,
+    96, 97, 98, 95, 101, 102, 99, 103, 100, 104, 107, 106
+  ],
+  11: [
+    3, 2, 1, 5, 4, 8, 17, 7, 13, 15, 11, 6, 9, 0, 12, 14,
+    36, 18, 21, 19, 20, 37, 22, 10, 38, 25, 23, 16, 26, 28, 31, 29,
+    30, 33, 34, 49, 24, 45, 32, 66, 27, 42, 39, 56, 48, 44, 35, 43,
+    40, 47, 53, 51, 46, 57, 54, 55, 62, 71, 74, 59, 58, 60, 65, 63,
+    41, 76, 79, 72, 67, 61, 50, 70, 64, 73, 69, 81, 68, 77, 75, 78,
+    80, 52, 83, 82, 84, 88, 86, 87, 90, 94, 93, 89, 92, 85, 91, 96,
+    102, 98, 95, 99, 97, 101, 100, 103, 104, 105, 106, 107, 108, 109, 120, 110,
+    111, 117, 123, 114, 115, 113, 116, 112, 131, 122, 132, 118, 119, 124, 121, 133,
+    126, 129, 127, 130, 135, 125, 134, 128, 136, 138, 137
+  ]
+};
+
 function spaceMusicTitles(original, collator, windowRows) {
-  const order = original.slice();
-  const alphabet = new Map(original.slice()
+  const span = windowRows <= 10 ? 10 : 11;
+  const positions = musicTitleOrders[span];
+  if (original.length < positions.length) return original;
+  const order = [...positions.map(index => original[index]), ...original.slice(positions.length)];
+  const alphabetical = new Map(original.slice()
     .sort((a, b) => collator.compare(a.title, b.title))
     .map((item, index) => [item, index]));
-  const popularity = new Map(original.map((item, index) => [item, index]));
-  const maxMove = 6;
 
-  function conflicts(item, position, otherPosition) {
-    const start = Math.max(0, position - windowRows + 1);
-    const end = Math.min(order.length, position + windowRows);
-    let count = 0;
-    for (let index = start; index < end; index++) {
-      if (index !== position && index !== otherPosition &&
-          Math.abs(alphabet.get(item) - alphabet.get(order[index])) < windowRows) count++;
-    }
-    return count;
-  }
-
-  for (let pass = 0; pass < 2; pass++) {
-    for (let index = 3; index < order.length; index++) {
-      const item = order[index];
-      const start = Math.max(3, popularity.get(item) - maxMove);
-      const end = Math.min(order.length - 1, popularity.get(item) + maxMove);
-      let best = index;
-      let improvement = 0;
-      for (let otherIndex = start; otherIndex <= end; otherIndex++) {
-        const other = order[otherIndex];
-        if (otherIndex === index || Math.abs(popularity.get(other) - index) > maxMove) continue;
-        const before = conflicts(item, index, otherIndex) + conflicts(other, otherIndex, index);
-        const after = conflicts(other, index, otherIndex) + conflicts(item, otherIndex, index);
-        const gain = before - after;
-        if (gain > improvement || (gain === improvement && gain > 0 &&
-            Math.abs(otherIndex - index) < Math.abs(best - index))) {
-          best = otherIndex;
-          improvement = gain;
-        }
-      }
-      if (best !== index) [order[index], order[best]] = [order[best], order[index]];
+  // Recheck the protected windows in case the catalog changes.
+  for (let index = 0; index < Math.min(100, order.length); index++) {
+    const rank = alphabetical.get(order[index]);
+    const end = Math.min(order.length, index + span);
+    for (let other = index + 1; other < end; other++) {
+      if (Math.abs(rank - alphabetical.get(order[other])) < span) return original;
     }
   }
   return order;
@@ -208,7 +208,7 @@ function initChart(table, entryScroll) {
   const sort = document.querySelector('#chart-sort');
   const status = document.querySelector('#chart-status');
   const category = document.querySelector('main h1').textContent;
-  const collator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true });
+  const collator = new Intl.Collator(category === 'Music' ? 'en' : undefined, { sensitivity: 'base', numeric: true });
   const numberFormat = new Intl.NumberFormat('en');
   const original = Array.from(body.rows, row => {
     const cell = row.querySelector('.title-text');
@@ -227,7 +227,8 @@ function initChart(table, entryScroll) {
   });
 
   // Music rows have a 46px cover and 18px of vertical cell padding.
-  const windowRows = Math.ceil((window.visualViewport?.height ?? window.innerHeight) / 64) + 1;
+  const listHeight = (window.visualViewport?.height ?? window.innerHeight) - bar.getBoundingClientRect().height;
+  const windowRows = Math.ceil(listHeight / 64) + 1;
   let defaultOrder = category === 'Music' ? spaceMusicTitles(original, collator, windowRows) : original;
   let items = defaultOrder;
   let tracked = new Set();
